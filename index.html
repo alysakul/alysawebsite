@@ -6,8 +6,8 @@
 <title>Alysa Kulchenko</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=209">
+<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=232">
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -22,43 +22,40 @@
 <body>
 
 <main class="editorial">
-  <h1 class="editorial__mast">Alysa Kulchenko</h1>
-  <div class="editorial__rule">
-    <span>seattle, wa</span>
-  </div>
+  <div class="hero">
+    <h1 class="hero__name"><span class="visually-hidden">Alysa </span><span class="hero__name-text">Kulchenko</span></h1>
 
-  <div class="editorial__body">
-    <div>
-      <p class="editorial__bio"><span class="drop">H</span>i, I&rsquo;m Alysa! A designer, developer, and artist, studying Informatics and Business at University of Washington. I love utilizing my artistic vision to create functional and beautiful solutions.</p>
+    <div class="editorial__body">
+      <div class="editorial__intro">
+        <p class="editorial__bio"><span class="drop">H</span>i, I&rsquo;m Alysa! A designer, developer, and artist, studying Informatics and Business at University of Washington.</p>
+      </div>
 
-      <nav class="editorial__nav page-nav" aria-label="Primary">
-        <a href="projects.html">projects</a><span class="sep">&mdash;</span>
-        <a href="about.html">about</a><span class="sep">&mdash;</span>
-        <a href="gallery.html">gallery</a>
-      </nav>
-
-      <div class="contact contact--row editorial__contact">
-        <a class="contact__email" href="mailto:alysa@kulchenko.com">email</a>
-        <a class="contact__linkedin" href="https://www.linkedin.com/in/alysa-kulchenko/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
-          <img src="assets/icons/linkedin.svg" alt="" width="22" height="22">
-        </a>
-
-        <div class="hover-hint" aria-hidden="true">
-          <span>hover over me!</span>
-          <svg class="hover-hint__arrow" width="50" height="40" viewBox="0 0 50 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 34 C 14 36, 28 28, 44 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M36 14 L44 10 L41 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
+      <div class="editorial__portrait-col">
+        <div class="portrait-frame" id="portraitFrame" data-head role="img" aria-label="Hand-drawn self portrait of Alysa, rotating on hover">
+          <!-- white copy of the last name, clipped to the portrait's shape so only the part of
+               each letter that overlaps the face turns white (hidden while hovering) -->
+          <div class="portrait-frame__ink" aria-hidden="true"><span class="hero__name-text">Kulchenko</span></div>
         </div>
       </div>
-    </div>
 
-    <div class="editorial__portrait-col">
-      <div class="portrait-frame" id="portraitFrame" data-head role="img" aria-label="Hand-drawn self portrait of Alysa, rotating on hover"></div>
+      <div class="editorial__side">
+        <nav class="editorial__nav" aria-label="Primary">
+          <a href="projects.html">projects</a>
+          <a href="about.html">about</a>
+          <a href="gallery.html">gallery</a>
+        </nav>
+
+        <div class="contact contact--row editorial__contact">
+          <a class="contact__email" href="mailto:alysa@kulchenko.com">email</a>
+          <a class="contact__linkedin" href="https://www.linkedin.com/in/alysa-kulchenko/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+            <img src="assets/icons/linkedin.svg" alt="" width="22" height="22">
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </main>
 
-<script src="js/main.js?v=13"></script>
+<script src="js/main.js?v=22"></script>
 </body>
 </html>

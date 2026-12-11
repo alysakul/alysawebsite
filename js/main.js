@@ -18,6 +18,8 @@
       var xPct = (col / (HEAD_COLS - 1)) * 100;
       var yPct = (row / (HEAD_ROWS - 1)) * 100;
       portrait.style.backgroundPosition = xPct + '% ' + yPct + '%';
+      /* the white name layer's mask follows the same frame */
+      portrait.style.setProperty('--head-pos', xPct + '% ' + yPct + '%');
     }
 
     portrait.addEventListener('mouseenter', function () {
@@ -39,6 +41,32 @@
       }
     });
   });
+
+  /* ---------- home page: white copy of the name lines up with the real one ---------- */
+
+  var realName = document.querySelector('.hero__name .hero__name-text');
+  var inkLayer = document.querySelector('.portrait-frame__ink');
+
+  if (realName && inkLayer) {
+    var inkFrame = inkLayer.parentNode;
+
+    var alignInk = function () {
+      var n = realName.getBoundingClientRect();
+      var f = inkFrame.getBoundingClientRect();
+      inkFrame.style.setProperty('--ink-x', (n.left - f.left) + 'px');
+      inkFrame.style.setProperty('--ink-y', (n.top - f.top) + 'px');
+    };
+
+    alignInk();
+    window.addEventListener('resize', alignInk);
+    window.addEventListener('load', alignInk);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignInk);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(alignInk);
+      ro.observe(realName);
+      ro.observe(inkFrame);
+    }
+  }
 
   /* ---------- hero video: paused on the title card until clicked ---------- */
 
@@ -146,6 +174,52 @@
       if (e.matches) setMenu(false);
     });
   }
+
+  /* ---------- nav links: brush strokes paint on hover and lift off in reverse ---------- */
+
+  var BRUSH_FRAMES = 24;
+  var BRUSH_MS = 750;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.editorial__nav a, .editorial__contact .contact__email, .page-nav a'), function (link) {
+    var progress = 0;   // 0 = unpainted, 1 = fully painted
+    var dir = 0;
+    var last = 0;
+    var raf = 0;
+
+    function render() {
+      link.style.setProperty('--brush-frame', Math.round(progress * (BRUSH_FRAMES - 1)));
+      // (only used on dark header bands, where the word turns black once it is covered)
+      link.classList.toggle('is-painted', progress >= (dir < 0 ? 0.95 : 0.5));
+    }
+
+    function tick(now) {
+      progress = Math.max(0, Math.min(1, progress + dir * (now - last) / BRUSH_MS));
+      last = now;
+      render();
+      raf = (dir > 0 && progress < 1) || (dir < 0 && progress > 0) ? requestAnimationFrame(tick) : 0;
+    }
+
+    function go(d) {
+      // the link for the page you're on keeps its orange underline instead
+      if (link.classList.contains('is-current')) return;
+      dir = d;
+      if (reduceMotion) {
+        progress = d > 0 ? 1 : 0;
+        render();
+        return;
+      }
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    link.addEventListener('mouseenter', function () { go(1); });
+    link.addEventListener('focus', function () { go(1); });
+    link.addEventListener('mouseleave', function () { go(-1); });
+    link.addEventListener('blur', function () { go(-1); });
+  });
 
   /* ---------- fade transition between pages ---------- */
 
