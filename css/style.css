@@ -798,34 +798,20 @@ img.img-in {
   display: none;
 }
 
-/* on a dark band the words are white: the whole layer goes translucent (its colours stay solid so
-   the filter keeps working) and there is no shadow */
-.site-header.is-on-dark .page-nav {
-  --sel-fill: var(--hair-yellow);
-  --hover-fill: var(--pill-blue);
-}
-.site-header.is-on-dark .page-nav > .nav-goo {
-  opacity: 0.32;
-}
-.site-header.is-on-dark .page-nav > .nav-pill-shadow {
-  display: none;
-}
-.site-header.is-on-dark .page-nav a.is-current {
-  color: var(--white);
-}
+/* On a dark band the pills keep their colours (yellow selected, blue hover, same as everywhere
+   else); only the words that are not on a pill turn white. The selected word and the word under
+   the hover pill (.is-hover, set by js/main.js) stay black on their pills. */
 @media (max-width: 700px) {
   .page-nav a.is-current::before {
     inset: 0 -0.35em;
   }
 }
 
-.site-header.is-on-dark .page-nav a.is-current::before {
-  background: rgba(253, 220, 102, 0.34);
-  box-shadow: none;
-}
-
 .site-header.is-on-dark .page-nav a:not(.is-current) {
   color: var(--white);
+}
+.site-header.is-on-dark .page-nav a.is-hover {
+  color: var(--black);
 }
 
 /* hover pill on the subpage nav: the same white pill as the home page, without the grey capsule.
@@ -848,11 +834,6 @@ img.img-in {
    stack (it is still sliding along underneath, ready to move on) */
 .page-nav > .nav-pill.is-on.is-over-current {
   opacity: 0;
-}
-/* on a dark band the words are white, so the pill is a soft translucent white instead */
-.site-header.is-on-dark .page-nav > .nav-pill {
-  background: rgba(255, 255, 255, 0.2);
-  box-shadow: none;
 }
 /* an invisible zone around the nav: coming near it is enough to bring the pill in */
 @media (min-width: 701px) {

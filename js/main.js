@@ -391,6 +391,8 @@
     var pnPlace = function (link, snap) {
       var padX = pnPad(link);
       pnTarget = link;
+      // the word under the hover pill (not the selected one) is marked, so it can stay black on a dark band
+      pnLinks.forEach(function (l) { l.classList.toggle('is-hover', l === link && l !== pnCurrent); });
       movePill(pnPill, link.offsetLeft - padX, link.offsetWidth + 2 * padX,
                pageNav.offsetWidth, link.offsetTop, link.offsetHeight, snap);
       if (pnShadow) {
