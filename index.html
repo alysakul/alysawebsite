@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=232">
+<link rel="preload" as="image" type="image/webp" href="assets/anim/floating-head/sprite.webp">
+<link rel="stylesheet" href="css/style.css?v=256">
+<noscript><style>.portrait-frame.is-loading{opacity:1}</style></noscript>
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -23,39 +25,35 @@
 
 <main class="editorial">
   <div class="hero">
-    <h1 class="hero__name"><span class="visually-hidden">Alysa </span><span class="hero__name-text">Kulchenko</span></h1>
-
     <div class="editorial__body">
-      <div class="editorial__intro">
-        <p class="editorial__bio"><span class="drop">H</span>i, I&rsquo;m Alysa! A designer, developer, and artist, studying Informatics and Business at University of Washington.</p>
-      </div>
-
       <div class="editorial__portrait-col">
-        <div class="portrait-frame" id="portraitFrame" data-head role="img" aria-label="Hand-drawn self portrait of Alysa, rotating on hover">
-          <!-- white copy of the last name, clipped to the portrait's shape so only the part of
+        <h1 class="hero__name"><span class="hero__name-text">alysa kulchenko</span></h1>
+        <!-- black copy of the nav, behind the head (the real links below are invisible click targets) -->
+        <div class="editorial__nav editorial__nav--copy" aria-hidden="true"><a>projects</a><a>about</a><a>art</a></div>
+        <div class="portrait-frame is-loading" id="portraitFrame" data-head data-sprite="assets/anim/floating-head/sprite.webp" role="img" aria-label="Hand-drawn self portrait of Alysa, rotating on hover">
+          <!-- white copy of the name, clipped to the portrait's shape so only the part of
                each letter that overlaps the face turns white (hidden while hovering) -->
-          <div class="portrait-frame__ink" aria-hidden="true"><span class="hero__name-text">Kulchenko</span></div>
+          <div class="portrait-frame__ink" aria-hidden="true"><span class="hero__name-text">alysa kulchenko</span>
+          <!-- same for the nav: white where a word overlaps the face -->
+            <div class="editorial__nav editorial__nav--copy" aria-hidden="true"><a>projects</a><a>about</a><a>art</a></div>
+          </div>
         </div>
       </div>
 
       <div class="editorial__side">
         <nav class="editorial__nav" aria-label="Primary">
+          <!-- solid capsule with a white pill that glides to whichever option the pointer is nearest
+               (sized and driven by js/main.js); it sits in front of the head, behind the words -->
+          <div class="nav-track" aria-hidden="true"><span class="nav-pill"></span></div>
           <a href="projects.html">projects</a>
           <a href="about.html">about</a>
-          <a href="gallery.html">gallery</a>
+          <a href="art.html">art</a>
         </nav>
-
-        <div class="contact contact--row editorial__contact">
-          <a class="contact__email" href="mailto:alysa@kulchenko.com">email</a>
-          <a class="contact__linkedin" href="https://www.linkedin.com/in/alysa-kulchenko/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
-            <img src="assets/icons/linkedin.svg" alt="" width="22" height="22">
-          </a>
-        </div>
       </div>
     </div>
   </div>
 </main>
 
-<script src="js/main.js?v=22"></script>
+<script src="js/main.js?v=30"></script>
 </body>
 </html>

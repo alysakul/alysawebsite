@@ -42,6 +42,42 @@
     });
   });
 
+  /* ---------- hover pill: place it by its two edges; the leading edge moves first ---------- */
+
+  // x / w: where the pill should be inside its container (cw wide); css/style.css runs the edge
+  // facing the direction of travel on a short clock and the back edge on a later, longer one
+  function movePill(pill, x, w, cw, top, h, snap) {
+    var prev = pill._left;
+    pill.classList.remove('go-left', 'go-right');
+    if (snap) {
+      pill.classList.add('is-snap');
+    } else if (prev !== undefined && x !== prev) {
+      pill.classList.add(x > prev ? 'go-right' : 'go-left');
+    }
+    pill.style.left = x + 'px';
+    pill.style.right = (cw - (x + w)) + 'px';
+    pill.style.top = top + 'px';
+    pill.style.height = h + 'px';
+    pill._left = x;
+    if (snap) {
+      void pill.offsetWidth; // apply the jump before transitions come back
+      pill.classList.remove('is-snap');
+    }
+  }
+
+  /* ---------- home page: show the head only once its big sprite is fully loaded ---------- */
+
+  Array.prototype.forEach.call(document.querySelectorAll('.portrait-frame.is-loading'), function (frame) {
+    var reveal = function () { frame.classList.remove('is-loading'); };
+    var img = new Image();
+    img.src = frame.getAttribute('data-sprite');
+    if (img.decode) {
+      img.decode().then(reveal, reveal);
+    } else {
+      img.onload = img.onerror = reveal;
+    }
+  });
+
   /* ---------- home page: white copy of the name lines up with the real one ---------- */
 
   var realName = document.querySelector('.hero__name .hero__name-text');
@@ -57,14 +93,110 @@
       inkFrame.style.setProperty('--ink-y', (n.top - f.top) + 'px');
     };
 
-    alignInk();
-    window.addEventListener('resize', alignInk);
-    window.addEventListener('load', alignInk);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignInk);
+    // the nav is drawn the same way as the name: the real links are invisible click targets,
+    // a black copy sits behind the head and a white copy inside the head's shape (see index.html)
+    var realNav = document.querySelector('.editorial__side .editorial__nav');
+    var navBack = document.querySelector('.editorial__portrait-col > .editorial__nav--copy');
+    var navInk = inkLayer.querySelector('.editorial__nav--copy');
+    var navBackBox = navBack ? navBack.parentNode : null;
+
+    var alignNav = function () {
+      if (!realNav || !navBack || !navInk) return;
+      var n = realNav.getBoundingClientRect();
+      var f = inkFrame.getBoundingClientRect();
+      var c = navBackBox.getBoundingClientRect();
+      inkFrame.style.setProperty('--nav-x', (n.left - f.left) + 'px');
+      inkFrame.style.setProperty('--nav-y', (n.top - f.top) + 'px');
+      navBackBox.style.setProperty('--nav-x', (n.left - c.left) + 'px');
+      navBackBox.style.setProperty('--nav-y', (n.top - c.top) + 'px');
+      navBackBox.style.setProperty('--nav-w', n.width + 'px');
+      inkFrame.style.setProperty('--nav-w', n.width + 'px');
+      document.documentElement.classList.add('nav-layered');
+    };
+
+    var alignAll = function () { alignInk(); alignNav(); layoutTrack(); placePill(true); };
+
+    // ---- hover pill: a grey capsule + white pill that fade in near the nav, glide to the
+    //      nearest word, and fade out on leave ----
+    var track = realNav ? realNav.querySelector('.nav-track') : null;
+    var pill = track ? track.querySelector('.nav-pill') : null;
+    var navLinks = realNav ? Array.prototype.slice.call(realNav.querySelectorAll('a[href]')) : [];
+    var pillTarget = null;
+    var pillOn = false;
+    var pillPadX = 0;
+    var pillInset = 0;
+
+    // the capsule wraps the whole nav (each pill sticks out a little past its word, and the
+    // capsule a little past that); it is positioned inside the nav
+    function layoutTrack() {
+      if (!track || !realNav || !navLinks.length) return;
+      var fs = parseFloat(getComputedStyle(navLinks[0]).fontSize) || 28;
+      pillPadX = fs * 0.55;
+      pillInset = fs * 0.26;
+      track.style.left = (-(pillPadX + pillInset)) + 'px';
+      track.style.top = (-pillInset) + 'px';
+      track.style.width = (realNav.offsetWidth + 2 * (pillPadX + pillInset)) + 'px';
+      track.style.height = (realNav.offsetHeight + 2 * pillInset) + 'px';
+    }
+
+    function placePill(snap) {
+      if (!pill || !pillTarget) return;
+      layoutTrack();
+      movePill(pill, pillTarget.offsetLeft + pillInset, pillTarget.offsetWidth + 2 * pillPadX,
+               track.offsetWidth, pillInset, pillTarget.offsetHeight, snap);
+    }
+
+    function nearestLink(x) {
+      var best = null, bestD = Infinity;
+      navLinks.forEach(function (a) {
+        var r = a.getBoundingClientRect();
+        var dist = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+        if (dist < bestD) { bestD = dist; best = a; }
+      });
+      return best;
+    }
+
+    function pillTo(link) {
+      if (!link || !pill) return;
+      var first = !pillOn;
+      pillTarget = link;
+      placePill(first);
+      pillOn = true;
+      track.classList.add('is-on');
+      realNav.classList.add('is-pill-on');
+    }
+
+    function pillOff() {
+      if (!pill) return;
+      pillOn = false;
+      track.classList.remove('is-on');
+      realNav.classList.remove('is-pill-on');
+    }
+
+    if (realNav && pill) {
+      realNav.addEventListener('mouseenter', function (e) { pillTo(nearestLink(e.clientX)); });
+      realNav.addEventListener('mousemove', function (e) {
+        var l = nearestLink(e.clientX);
+        if (l !== pillTarget || !pillOn) pillTo(l);
+      });
+      realNav.addEventListener('mouseleave', pillOff);
+      realNav.addEventListener('focusin', function (e) {
+        if (e.target.matches && e.target.matches(':focus-visible')) pillTo(e.target);
+      });
+      realNav.addEventListener('focusout', function () {
+        if (!realNav.matches(':hover')) pillOff();
+      });
+    }
+
+    alignAll();
+    window.addEventListener('resize', alignAll);
+    window.addEventListener('load', alignAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignAll);
     if (window.ResizeObserver) {
-      var ro = new ResizeObserver(alignInk);
+      var ro = new ResizeObserver(alignAll);
       ro.observe(realName);
       ro.observe(inkFrame);
+      if (realNav) ro.observe(realNav);
     }
   }
 
@@ -175,51 +307,70 @@
     });
   }
 
-  /* ---------- nav links: brush strokes paint on hover and lift off in reverse ---------- */
+  /* ---------- subpage nav: a white pill glides to the nearest word near the pointer ---------- */
 
-  var BRUSH_FRAMES = 24;
-  var BRUSH_MS = 750;
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pageNav = document.querySelector('.page-nav');
 
-  Array.prototype.forEach.call(document.querySelectorAll('.editorial__nav a, .editorial__contact .contact__email, .page-nav a'), function (link) {
-    var progress = 0;   // 0 = unpainted, 1 = fully painted
-    var dir = 0;
-    var last = 0;
-    var raf = 0;
+  if (pageNav && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+    var pnPill = document.createElement('span');
+    pnPill.className = 'nav-pill';
+    pnPill.setAttribute('aria-hidden', 'true');
+    pageNav.insertBefore(pnPill, pageNav.firstChild);
 
-    function render() {
-      link.style.setProperty('--brush-frame', Math.round(progress * (BRUSH_FRAMES - 1)));
-      // (only used on dark header bands, where the word turns black once it is covered)
-      link.classList.toggle('is-painted', progress >= (dir < 0 ? 0.95 : 0.5));
-    }
+    var pnLinks = Array.prototype.slice.call(pageNav.querySelectorAll('a[href]'));
+    var pnOn = false;
 
-    function tick(now) {
-      progress = Math.max(0, Math.min(1, progress + dir * (now - last) / BRUSH_MS));
-      last = now;
-      render();
-      raf = (dir > 0 && progress < 1) || (dir < 0 && progress > 0) ? requestAnimationFrame(tick) : 0;
-    }
+    var pnPlace = function (link, snap) {
+      var fs = parseFloat(getComputedStyle(link).fontSize) || 22;
+      var padX = fs * 0.5;
+      movePill(pnPill, link.offsetLeft - padX, link.offsetWidth + 2 * padX,
+               pageNav.offsetWidth, link.offsetTop, link.offsetHeight, snap);
+    };
 
-    function go(d) {
-      // the link for the page you're on keeps its orange underline instead
-      if (link.classList.contains('is-current')) return;
-      dir = d;
-      if (reduceMotion) {
-        progress = d > 0 ? 1 : 0;
-        render();
-        return;
+    var pnOff = function () {
+      pnOn = false;
+      pnPill.classList.remove('is-on');
+    };
+
+    var pnCurrent = pageNav.querySelector('a.is-current');
+
+    var pnTo = function (link) {
+      if (!link) return;
+      if (!pnOn) {
+        // arriving: the pill starts out under the selected option's own pill and slides out
+        // of it toward the word the pointer is on (or just appears on it if nothing is selected)
+        var start = pnCurrent || link;
+        pnPill.classList.toggle('is-over-current', start === pnCurrent);
+        pnPlace(start, true);
+        pnOn = true;
+        pnPill.classList.add('is-on');
+        void pnPill.offsetWidth;
       }
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
-      }
-    }
+      // while it is exactly over the selected option's pill it hides, so the two don't double up
+      pnPill.classList.toggle('is-over-current', link === pnCurrent);
+      pnPlace(link, false);
+    };
 
-    link.addEventListener('mouseenter', function () { go(1); });
-    link.addEventListener('focus', function () { go(1); });
-    link.addEventListener('mouseleave', function () { go(-1); });
-    link.addEventListener('blur', function () { go(-1); });
-  });
+    var pnNearest = function (x) {
+      var best = null, bestD = Infinity;
+      pnLinks.forEach(function (a) {
+        var r = a.getBoundingClientRect();
+        var dist = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+        if (dist < bestD) { bestD = dist; best = a; }
+      });
+      return best;
+    };
+
+    pageNav.addEventListener('mouseenter', function (e) { pnTo(pnNearest(e.clientX)); });
+    pageNav.addEventListener('mousemove', function (e) { pnTo(pnNearest(e.clientX)); });
+    pageNav.addEventListener('mouseleave', pnOff);
+    pageNav.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches(':focus-visible')) pnTo(e.target);
+    });
+    pageNav.addEventListener('focusout', function () {
+      if (!pageNav.matches(':hover')) pnOff();
+    });
+  }
 
   /* ---------- fade transition between pages ---------- */
 

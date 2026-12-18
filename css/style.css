@@ -138,30 +138,29 @@ button {
   white-space: nowrap;
 }
 
-/* right-hand column: the nav stacked, with email + LinkedIn side by side beneath it,
-   level with the intro */
+/* below the face: the nav in a horizontal row */
 .editorial__side {
   position: relative;
   z-index: 3;
-  padding-top: 2rem;
+  padding-top: 1.1rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  gap: 0.7rem;
 }
 
 .editorial__nav {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1.1rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: clamp(2.2rem, 5.5vw, 5rem);
 }
 
-/* hover paints a wide orange brush stroke behind the word, wiping on from the left */
 .editorial__nav a {
   position: relative;
   isolation: isolate;
   font-family: var(--font-sans);
-  font-size: 1.9rem;
+  font-size: 2.2rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--black);
@@ -170,69 +169,140 @@ button {
   transition: color 0.25s ease;
 }
 
-/* the stroke is a frame-by-frame brush animation (assets/anim/brush/brush-sprite.png, 24 frames
-   side by side: one stroke left to right, one right to left) used as a mask over a block of
-   orange, so the bristle marks are the paint. js/main.js moves --brush-frame forward on hover
-   and back on leave, so the paint is lifted off by running the same strokes in reverse */
-.editorial__nav a::before,
-.editorial__contact .contact__email::before,
-.page-nav a::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -0.22em -0.7em -0.2em;
-  /* the orange outline around the hair in the head animation */
-  background: #fc941c;
-  -webkit-mask: url('../assets/anim/brush/brush-sprite.png') 0 0 / 2400% 100% no-repeat;
-  mask: url('../assets/anim/brush/brush-sprite.png') 0 0 / 2400% 100% no-repeat;
-  -webkit-mask-position: calc(var(--brush-frame, 0) / 23 * 100%) 0;
-  mask-position: calc(var(--brush-frame, 0) / 23 * 100%) 0;
+/* The nav is drawn the way the name is. The real links are invisible click targets that sit in
+   front of the head; what you see is a black copy behind the head and a white copy inside the
+   head's shape, so a word turns white where it crosses the face, and while the face is hovered
+   the head covers it. js/main.js sets --nav-x / --nav-y / --nav-w to line the copies up with the
+   real nav and adds .nav-layered once they are in place (without JS the links just show as-is). */
+.editorial__side {
   pointer-events: none;
 }
-
-/* each word's stroke is flipped / tilted a little differently, like it was painted by hand */
-.editorial__nav a:nth-child(1)::before { transform: rotate(-1deg); }
-.editorial__nav a:nth-child(2)::before { transform: scaleX(-1) rotate(0.8deg); }
-.editorial__nav a:nth-child(3)::before { transform: scaleY(-1) rotate(0.6deg); }
-.editorial__contact .contact__email::before { transform: rotate(0.7deg); }
-.page-nav a:nth-child(1)::before { transform: rotate(-1deg); }
-.page-nav a:nth-child(2)::before { transform: scaleX(-1) rotate(0.8deg); }
-.page-nav a:nth-child(3)::before { transform: scaleY(-1) rotate(0.6deg); }
-
-/* the email link gets the same brush hover as the nav: no underline, no plain colour swap */
-.editorial__contact .contact__email {
-  isolation: isolate;
-  transition: color 0.25s ease;
+.editorial__nav a[href] {
+  pointer-events: auto;
 }
-
-.editorial__contact .contact__email::after {
+.editorial__nav--copy {
   display: none;
+  position: absolute;
+  left: var(--nav-x, 0);
+  top: var(--nav-y, 0);
+  width: var(--nav-w, auto);
+  margin: 0;
+  pointer-events: none;
+}
+.nav-layered .editorial__nav--copy {
+  display: flex;
+}
+.editorial__portrait-col > .editorial__nav--copy {
+  z-index: 0;
+}
+.portrait-frame__ink .editorial__nav--copy a {
+  color: var(--white);
+}
+.nav-layered .editorial__side .editorial__nav a {
+  color: transparent;
 }
 
-.editorial__contact .contact__email:hover {
+/* hover pill: a solid grey capsule behind all the options, with a white pill that glides to
+   whichever word the pointer is nearest (js/main.js sizes and places both). They fade in when the
+   pointer comes near the nav and out when it leaves, and sit in FRONT of the floating head. The
+   words are drawn on top of them: while the capsule is showing, the real links turn black
+   (.is-pill-on) in place of the black / white copies that sit behind and inside the head.
+   The ::before is an invisible zone around the nav, in front of the bottom of the head, so moving
+   toward the nav is never read as hovering the face. */
+.editorial__side .editorial__nav {
+  position: relative;
+  isolation: isolate;
+}
+.editorial__side .editorial__nav::before {
+  content: '';
+  position: absolute;
+  inset: -1.4rem -2.4rem;
+  pointer-events: auto;
+}
+.nav-track {
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  background: #e4e6e9;
+  box-shadow: inset 0 1px 3px rgba(10, 10, 10, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.nav-track.is-on {
+  opacity: 1;
+}
+.nav-layered .editorial__side .editorial__nav a {
+  transition: color 0.4s ease;
+}
+.nav-layered .editorial__side .editorial__nav.is-pill-on a {
   color: var(--black);
 }
+/* The pill is placed by its left and right edges, and the two edges run on different clocks: the
+   edge facing the way it is going sets off first and fast, and the back edge follows a beat
+   later and slower, so the pill stretches out and then catches up. js/main.js adds .go-right or
+   .go-left for the direction of travel. */
+.nav-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 2px 10px rgba(10, 10, 10, 0.14), 0 1px 2px rgba(10, 10, 10, 0.1);
+  transition:
+    left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    right 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+}
+.nav-pill.go-right {
+  transition:
+    right 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+    left 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    opacity 0.4s ease;
+}
+.nav-pill.go-left {
+  transition:
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+    right 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    opacity 0.4s ease;
+}
+/* first appearance: jump to the word, then only the fade-in shows */
+.nav-pill.is-snap {
+  transition: opacity 0.4s ease;
+}
+@media (hover: none) {
+  .nav-track {
+    display: none;
+  }
+}
 
-/* hero: the last name sits behind the portrait; everything is sized from the hero's
-   width (cqw) so the name always spans the page and the portrait keeps its place on it */
+/* hero: the name sits behind the portrait; everything is sized from the hero's
+   width (cqw) so the name keeps its proportions and the portrait keeps its place on it */
 .hero {
-  --name-size: 17cqw;
-  /* drops the name so its middle sits level with the page titles on the other pages
-     (Projects, Gallery...), which are a fixed distance from the top of the screen */
-  --name-drop: calc(113px - 0.3894 * var(--name-size));
+  --name-size: 9.5cqw;
   container-type: inline-size;
   margin-top: 0.5rem;
 }
 
+/* the name lies across the middle of the face: it is placed from the head's own height
+   (--frame-h) so it stays on the face at every screen size. 0.45 is how far down the head the
+   middle of the face is; 0.3894 * the font size is how far the letters' own middle sits below
+   the top of the text box. It is behind the head; the white copy in the head covers the face. */
 .hero__name {
-  margin: var(--name-drop) 0 0;
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--frame-h) * 0.45 - 0.3894 * var(--name-size));
+  margin: 0;
+  z-index: 0;
 }
 
 .hero__name-text {
   display: block;
   width: max-content;
-  /* centred on the hero even when the open tracking makes it a touch wider than it */
+  /* centred on the hero */
   position: relative;
   left: 50%;
   transform: translateX(-50%);
@@ -240,72 +310,32 @@ button {
   font-weight: 500;
   font-size: var(--name-size);
   line-height: 0.8;
-  /* open tracking so the name reaches almost edge to edge; the matching left padding
-     balances the space letter-spacing leaves after the last letter */
-  letter-spacing: 0.13em;
-  padding-left: 0.13em;
+  /* tight tracking; the matching left padding balances the space letter-spacing leaves
+     after the last letter */
+  letter-spacing: 0.01em;
+  padding-left: 0.01em;
   white-space: nowrap;
   color: var(--black);
 }
 
+/* one centred column: head with the name across it, then the nav row */
 .editorial__body {
-  display: grid;
-  /* intro on the left, portrait dead centre, right side left open */
-  grid-template-columns: minmax(0, 1fr) 44cqw minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
-.editorial__intro {
-  padding-top: 2rem;
-}
-
-.editorial__bio {
-  font-family: var(--font-sans);
-  font-size: 1.3rem;
-  line-height: 1.85;
-  max-width: 36ch;
-  margin: 0;
-}
-
-.editorial__bio .drop {
-  font-family: var(--font-serif);
-  float: left;
-  font-size: 3.72em;
-  line-height: 0.8;
-  font-weight: 600;
-  color: var(--black);
-  padding-right: 0.14em;
-  margin-top: 0.026em;
-}
-
-.editorial__contact {
-  margin-top: 2.1rem;
-  justify-content: flex-end;
-}
-
-/* email link is styled like the nav links used on the other pages */
-.editorial__contact .contact__email {
-  font-family: var(--font-sans);
-  font-size: var(--nav-font-size);
-  font-weight: 500;
-  line-height: 1.2;
-  padding: 0.4rem 0;
-}
-
-/* portrait rides over the name: the pull-up is a share of the hero width so the overlap
-   stays the same at every size */
+/* the head sits at the top; the name lies across it (see .hero__name) */
 .editorial__portrait-col {
   position: relative;
-  z-index: 1;
-  margin-top: -15cqw;
+  /* the head's height: its width (76% of the page here) over its 600:745 proportions */
+  --frame-h: calc(76cqw / 0.805);
 }
 
 .editorial__portrait-col .portrait-frame {
   position: relative;
-  /* as big as 44% of the page width, but never taller than what is left of the screen
-     (screen height - padding - the name's height + how far the portrait is pulled up) */
-  width: min(44cqw, calc((100dvh - 2.5rem - var(--name-drop) - 13.6cqw + 15cqw) * 0.805));
+  z-index: 1;
+  width: 76cqw;
   max-width: none;
   margin: 0 auto;
 }
@@ -318,8 +348,8 @@ button {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: url('../assets/anim/floating-head/sprite.png');
-  mask-image: url('../assets/anim/floating-head/sprite.png');
+  -webkit-mask-image: url('../assets/anim/floating-head/sprite.webp');
+  mask-image: url('../assets/anim/floating-head/sprite.webp');
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: 600% 400%;
@@ -355,76 +385,51 @@ button {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding-bottom: 0;
+    padding-top: 0.5rem;
+    /* empty space under the nav row; the head takes the height that is left, so more space here
+       lifts the nav and makes the head a little smaller */
+    padding-bottom: clamp(1.5rem, 6vh, 4rem);
   }
   .hero {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
+    margin-top: 0;
   }
-  /* the body row starts at the bottom of the name (its baseline, hence the small pull-up);
-     the intro and the nav both start at the same height, a set distance below the name */
+  /* the sprite has a little empty space under the hair, so the nav can sit up against it */
+  /* lifted over the empty bottom of the head (the nav is in front of it). A position offset
+     rather than a negative margin, so it does not change how much room the head gets */
+  .editorial__side {
+    padding-top: 0.4rem;
+    gap: 0.5rem;
+    top: -1.5rem;
+  }
   .editorial__body {
     flex: 1;
     min-height: 0;
-    margin-top: calc(-0.074 * var(--name-size));
   }
-  .editorial__intro,
-  .editorial__side {
-    align-self: start;
-    padding-top: calc(0.3 * var(--name-size));
-  }
+  /* the head's box is as tall as a head 45% of the page wide (so the nav sits right under it,
+     with any spare screen height left empty at the bottom), and shrinks on a short window so
+     everything still fits one screen. Its own box is the size container, so 100cqh below is
+     the height it actually ends up with. */
   .editorial__portrait-col {
-    align-self: start;
+    flex: 0 1 auto;
+    height: calc(45cqw / 0.805);
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    --frame-h: min(45cqw / 0.805, 100cqh);
+    margin-bottom: -0.8rem;
   }
-  /* nudge so the bio's first line and the first nav link share a centre line */
-  .editorial__intro {
-    padding-top: calc(0.3 * var(--name-size) + 1.6px);
-  }
-
-  /* the text is inset from the screen edges to line up with the content of the other pages
-     (7vw in); the bio may run under the portrait's empty corner, so all three share the row */
-  .hero {
-    --text-inset: calc(max(3rem, 7vw) - clamp(1.25rem, 3vw, 3rem));
-  }
-  /* the bio sits centred in the space between the left screen edge and the head.
-     --frame-w is the portrait's width; the head's left edge is a little inside the frame. */
-  .hero {
-    --pad: clamp(1.25rem, 3vw, 3rem);
-    --frame-w: min(44cqw, calc((100dvh - 2.5rem - var(--name-drop) - 13.6cqw + 15cqw) * 0.805));
-    /* distance from the screen's left edge to the head's left edge */
-    --head-left: calc(var(--pad) + 50cqw - 0.5 * var(--frame-w) + 0.14 * var(--frame-w));
-    --bio-w: calc(0.6 * var(--head-left));
-  }
-  .editorial__intro {
-    grid-column: 1 / span 2;
-    grid-row: 1;
-    position: relative;
-    z-index: 2;
-    /* the empty part of this box lies over the head, so it must not catch the hover */
-    pointer-events: none;
-    padding-left: calc((var(--head-left) - var(--bio-w)) / 2 - var(--pad));
-  }
-  .editorial__portrait-col {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .editorial__side {
-    grid-column: 3;
-    grid-row: 1;
-    padding-right: var(--text-inset);
-  }
-  .editorial__bio {
-    font-size: 1.4rem;
-    width: var(--bio-w);
-    max-width: none;
+  .editorial__portrait-col .portrait-frame {
+    width: min(45cqw, calc(100cqh * 0.805));
+    margin: 0;
   }
   .editorial__nav a {
-    font-size: 2.3rem;
-  }
-  .editorial__contact .contact__email {
-    font-size: 1.6rem;
+    font-size: 2.2rem;
   }
 }
 
@@ -432,70 +437,50 @@ button {
   width: 100%;
   max-width: 320px;
   aspect-ratio: 600 / 745;
-  background-image: url('../assets/anim/floating-head/sprite.png');
+  background-image: url('../assets/anim/floating-head/sprite.webp');
   background-repeat: no-repeat;
   background-size: 600% 400%;
   background-position: 0% 0%;
 }
 
-.contact {
+/* the big head sprite is held back until it has fully downloaded and decoded (js/main.js removes
+   .is-loading), so it fades in whole instead of painting top-down while it loads */
+.portrait-frame {
+  /* deliberately slow and soft: if the head arrives after the rest of the page, it drifts in
+     gradually enough that it reads as part of the page load rather than a pop-in */
+  transition: opacity 1.6s ease-in-out;
+}
+
+.portrait-frame.is-loading {
+  opacity: 0;
+}
+
+/* About page "Connect" section: icon links (email, LinkedIn) as black rounded tiles with a white
+   glyph. Sized in em so they scale with the About page's text on short windows. */
+.connect-links {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.85rem;
-  font-size: 1.35rem;
-}
-
-.contact--row {
-  flex-direction: row;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.75em;
 }
 
-.contact__email {
-  position: relative;
-  color: var(--black);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.contact__email::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  width: 0;
-  height: 2px;
-  background: currentColor;
-  transform: translateX(-50%);
-  transition: width 0.55s ease;
-}
-
-.contact__email:hover {
-  color: var(--orange-mid);
-}
-
-.contact__email:hover::after {
-  width: 100%;
-}
-
-.contact__linkedin {
+.prose .connect-links__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 2.3em;
+  height: 2.3em;
   background: var(--black);
-  border-radius: 8px;
+  border-radius: 0.4em;
+  transition: opacity 0.2s ease;
 }
 
-.contact__linkedin img {
-  width: 22px;
-  height: 22px;
+.connect-links__icon img {
+  width: 1.15em;
+  height: 1.15em;
   filter: invert(1) brightness(2);
 }
 
-.contact__linkedin:hover {
+.prose .connect-links__icon:hover {
   opacity: 0.75;
 }
 
@@ -505,46 +490,20 @@ button {
   .editorial {
     padding: 1rem 1.25rem 2rem;
   }
-  /* stacked: name, portrait riding up over it, then the intro */
+  /* stacked: head with the name across it, then the nav row */
   .hero {
     margin-top: 1.1rem;
+    --name-size: 11cqw;
   }
-  .hero {
-    --name-size: 15.5cqw;
-    --name-drop: 0px;
-  }
-  .editorial__body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-  .editorial__portrait-col {
-    order: -2;
-    margin-top: -11cqw;
-  }
-  /* nav (as a row) and contact sit centred between the portrait and the intro */
   .editorial__side {
-    order: -1;
-    align-items: center;
-    padding-top: 0;
-    margin-bottom: 1rem;
+    padding-top: 0.5rem;
+    margin-top: -0.25rem;
   }
   .editorial__nav {
-    flex-direction: row;
-    justify-content: center;
-    gap: 1.6rem;
+    gap: 2.2rem;
   }
   .editorial__nav a {
-    font-size: 1.4rem;
-  }
-  .editorial__contact {
-    justify-content: center;
-    margin-top: 0.75rem;
-  }
-  .editorial__portrait-col .portrait-frame {
-    width: 74cqw;
-  }
-  .editorial__intro {
-    padding-top: 0;
+    font-size: 1.6rem;
   }
   .site-header {
     flex-wrap: wrap;
@@ -557,7 +516,7 @@ button {
 }
 
 /* ==================================================================
-   Subpages (About / Projects / Gallery / project docs)
+   Subpages (About / Projects / Art / project docs)
    ================================================================== */
 
 .page-nav a {
@@ -577,39 +536,84 @@ button {
   transition: color 0.2s ease;
 }
 
-/* the smaller subpage nav gets a tighter stroke so neighbouring links' strokes never touch */
-.page-nav a::before {
-  inset: -0.22em -0.5em -0.2em;
+/* the link for the page you're on wears the same white pill the hover glides in with (see
+   .nav-pill), held in place; on a dark band it is the same soft translucent white and the word
+   stays white */
+.page-nav a.is-current::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.5em;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 2px 10px rgba(10, 10, 10, 0.14), 0 1px 2px rgba(10, 10, 10, 0.1);
+  pointer-events: none;
 }
 
-/* hovering a link paints the same orange brush stroke as the home page nav (see the
-   .editorial__nav rules above; js/main.js drives it) */
-
-/* the link for the page you're on wears a dark blue brush stroke (the same one that paints on
-   for hovers, fully painted) with white text; on a dark band the blue is a little lighter so
-   it still shows */
-.page-nav a.is-current,
 .site-header.is-on-dark .page-nav a.is-current {
   color: var(--white);
 }
-
-.page-nav a.is-current::before {
-  background: var(--navy);
-  -webkit-mask-position: 100% 0;
-  mask-position: 100% 0;
+@media (max-width: 700px) {
+  .page-nav a.is-current::before {
+    inset: 0 -0.35em;
+  }
 }
 
 .site-header.is-on-dark .page-nav a.is-current::before {
-  background: #2c5aa0;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
 
 .site-header.is-on-dark .page-nav a:not(.is-current) {
   color: var(--white);
 }
 
-/* on a dark band the word turns black once the orange paint has covered it */
-.site-header.is-on-dark .page-nav a.is-painted:not(.is-current) {
-  color: var(--black);
+/* hover pill on the subpage nav: the same white pill as the home page, without the grey capsule.
+   It fades in when the pointer comes near the nav, glides to the nearest word and fades out when
+   the pointer leaves (js/main.js creates and places it). It sits behind the words and is not shown
+   on the link for the page you're on, which already wears the dark blue stroke. */
+.page-nav {
+  position: relative;
+  isolation: isolate;
+}
+.page-nav > .nav-pill {
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+.page-nav > .nav-pill.is-on {
+  opacity: 1;
+}
+/* over the selected option the selected pill is already there: this one hides so they don't
+   stack (it is still sliding along underneath, ready to move on) */
+.page-nav > .nav-pill.is-on.is-over-current {
+  opacity: 0;
+}
+/* on a dark band the words are white, so the pill is a soft translucent white instead */
+.site-header.is-on-dark .page-nav > .nav-pill {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+/* an invisible zone around the nav: coming near it is enough to bring the pill in */
+@media (min-width: 701px) {
+  .page-nav::before {
+    content: '';
+    position: absolute;
+    inset: -0.9rem -1.6rem;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 700px), (hover: none) {
+  .page-nav > .nav-pill {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .nav-pill.go-right,
+  .nav-pill.go-left {
+    transition: opacity 0.4s ease;
+  }
 }
 
 /* ---------- mobile hamburger menu (button injected by js/main.js) ---------- */
@@ -717,16 +721,16 @@ button {
 }
 
 .page-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 3rem;
   line-height: 1.1;
-  margin: 0 0 3.5rem;
-  padding-left: 1rem;
-  border-left: 3px solid var(--black);
+  margin: 0 0 2rem;
 }
 
+/* the project page title is the one serif heading on the subpages */
 .doc-header__main .page-title {
+  font-family: var(--font-serif);
   font-size: 2.25rem;
   line-height: 1.2;
   margin: 0 0 1.25rem;
@@ -1004,7 +1008,7 @@ button {
 
 .stat-bubble__number {
   display: block;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 2.5rem;
   font-weight: 600;
   color: var(--musemap-green);
@@ -1238,7 +1242,7 @@ button {
 }
 
 .persona-card__name {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: 1.1rem;
   margin: 0;
@@ -1335,7 +1339,7 @@ button {
 }
 
 .interview-quote p {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: 1.15rem;
   line-height: 1.5;
@@ -1373,7 +1377,7 @@ button {
 }
 
 .hmw-banner__statement {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 2.75rem;
   line-height: 1.3;
@@ -1487,7 +1491,7 @@ button {
     grid-column: 1;
     grid-row: 2;
     font-size: 2.5em;
-    margin-bottom: 1.17em;
+    margin-bottom: 0.55em;
   }
   body.page--fit .about-body .prose {
     grid-column: 1;
@@ -1573,7 +1577,7 @@ button {
 /* ---------- projects listing page ---------- */
 
 .project-archive-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 1.8rem;
   color: var(--gray);
@@ -1856,7 +1860,7 @@ button {
 }
 
 .art-piece__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 500;
   margin: 0.9rem 0 0.15rem;
@@ -1945,7 +1949,7 @@ button {
 }
 
 .user-test-quote p {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: 1.35rem;
   line-height: 1.5;
@@ -2127,7 +2131,7 @@ button {
 
 .prose .competitor-card h3 {
   margin: 0 0 0.85rem;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.55rem;
   font-weight: 500;
   line-height: 1.15;
@@ -2173,7 +2177,7 @@ button {
     padding-right: calc((100vw - var(--wrap)) / 2);
   }
 
-  /* project docs and gallery headers sit in the same spot as the other pages' */
+  /* project docs and art headers sit in the same spot as the other pages' */
   .doc-header {
     margin-top: 0;
   }
@@ -2186,24 +2190,7 @@ button {
     margin: 0 auto;
   }
   .editorial__nav a {
-    font-size: 2.7rem;
-  }
-  .editorial__bio {
-    font-size: 1.65rem;
-  }
-  .editorial__contact {
-    margin-top: 2.4rem;
-  }
-  .editorial__contact .contact__email {
-    font-size: 1.9rem;
-  }
-  .editorial__contact .contact__linkedin {
-    width: 48px;
-    height: 48px;
-  }
-  .editorial__contact .contact__linkedin img {
-    width: 25px;
-    height: 25px;
+    font-size: 2.5rem;
   }
 
   /* project docs: same width as the nav bar */
@@ -2259,7 +2246,7 @@ button {
     grid-column: 1;
     grid-row: 2;
     font-size: 3rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1rem;
   }
   body.page--fit .about-body .prose {
     grid-column: 1;
