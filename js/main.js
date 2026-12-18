@@ -22,15 +22,17 @@
       portrait.style.setProperty('--head-pos', xPct + '% ' + yPct + '%');
     }
 
-    portrait.addEventListener('mouseenter', function () {
-      if (headTimer) clearInterval(headTimer);
+    function startHead() {
+      if (headTimer) return;
+      portrait.classList.add('is-active');
       headTimer = setInterval(function () {
         headFrame = (headFrame + 1) % HEAD_FRAME_COUNT;
         setHeadFrame(headFrame);
       }, HEAD_INTERVAL);
-    });
+    }
 
-    portrait.addEventListener('mouseleave', function () {
+    function stopHead() {
+      portrait.classList.remove('is-active');
       if (headTimer) {
         clearInterval(headTimer);
         headTimer = null;
@@ -39,7 +41,31 @@
         headFrame = 0;
         setHeadFrame(headFrame);
       }
+    }
+
+    /* Pointer events, so a mouse and a finger each do the right thing:
+       - mouse: it runs while the pointer is over the head (hover);
+       - touch / pen: it runs only while the finger is down on the head, and stops the moment it
+         lifts (or the browser cancels the touch). A phone fakes mouseenter on a tap and never
+         sends the matching mouseleave, which is why it used to start and never stop. */
+    portrait.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'mouse') startHead();
     });
+    portrait.addEventListener('pointerleave', stopHead);
+    portrait.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') startHead();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+      portrait.addEventListener(type, function (e) {
+        if (e.pointerType !== 'mouse') stopHead();
+      });
+    });
+    // a long press on a phone would otherwise open a menu / select things and cancel the touch
+    portrait.addEventListener('contextmenu', function (e) {
+      if (portrait.classList.contains('is-active')) e.preventDefault();
+    });
+    // if the page goes to the background mid-touch, don't leave it running
+    window.addEventListener('blur', stopHead);
   });
 
   /* ---------- hover pill: place it by its two edges; the leading edge moves first ---------- */
@@ -133,6 +159,7 @@
       var fs = parseFloat(getComputedStyle(navLinks[0]).fontSize) || 28;
       pillPadX = fs * 0.55;
       pillInset = fs * 0.26;
+      track.style.fontSize = fs + 'px';
       track.style.left = (-(pillPadX + pillInset)) + 'px';
       track.style.top = (-pillInset) + 'px';
       track.style.width = (realNav.offsetWidth + 2 * (pillPadX + pillInset)) + 'px';
@@ -315,39 +342,113 @@
     var pnPill = document.createElement('span');
     pnPill.className = 'nav-pill';
     pnPill.setAttribute('aria-hidden', 'true');
-    pageNav.insertBefore(pnPill, pageNav.firstChild);
 
     var pnLinks = Array.prototype.slice.call(pageNav.querySelectorAll('a[href]'));
+    var pnCurrent = pageNav.querySelector('a.is-current');
     var pnOn = false;
+    var pnTarget = null;
+    var pnSel = null;
+    var pnShadow = null;
+
+    // With a selected option, its pill and the hover pill share one layer run through an SVG goo
+    // filter (see css/style.css): where they meet their edges open into each other and the white
+    // and orange blend. The hover pill rests on the selected pill and slides out of it; coming
+    // back, it slides in and slowly turns orange. Without a selected option it is the plain pill.
+    if (pnCurrent) {
+      if (!document.getElementById('nav-goo')) {
+        var gooSvg = document.createElement('div');
+        gooSvg.innerHTML =
+          '<svg class="nav-goo-svg" width="0" height="0" aria-hidden="true" focusable="false">' +
+          '<filter id="nav-goo" x="-30%" y="-250%" width="160%" height="600%" color-interpolation-filters="sRGB">' +
+          '<feGaussianBlur in="SourceGraphic" stdDeviation="4.5"/>' +
+          '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10.5"/>' +
+          '</filter></svg>';
+        document.body.appendChild(gooSvg.firstChild);
+      }
+      var goo = document.createElement('span');
+      goo.className = 'nav-goo';
+      goo.setAttribute('aria-hidden', 'true');
+      pnSel = document.createElement('span');
+      pnSel.className = 'nav-sel';
+      goo.appendChild(pnSel);
+      goo.appendChild(pnPill);
+      pageNav.insertBefore(goo, pageNav.firstChild);
+      // the hover pill's black shadow can't go through the goo filter (it would turn solid), so a
+      // see-through copy of the pill sits under the layer and carries just the shadow
+      pnShadow = document.createElement('span');
+      pnShadow.className = 'nav-pill-shadow';
+      pnShadow.setAttribute('aria-hidden', 'true');
+      pageNav.insertBefore(pnShadow, pageNav.firstChild);
+      pageNav.classList.add('has-goo');
+    } else {
+      pageNav.insertBefore(pnPill, pageNav.firstChild);
+    }
+
+    var pnPad = function (link) {
+      return (parseFloat(getComputedStyle(link).fontSize) || 22) * 0.5;
+    };
 
     var pnPlace = function (link, snap) {
-      var fs = parseFloat(getComputedStyle(link).fontSize) || 22;
-      var padX = fs * 0.5;
+      var padX = pnPad(link);
+      pnTarget = link;
       movePill(pnPill, link.offsetLeft - padX, link.offsetWidth + 2 * padX,
                pageNav.offsetWidth, link.offsetTop, link.offsetHeight, snap);
+      if (pnShadow) {
+        movePill(pnShadow, link.offsetLeft - padX, link.offsetWidth + 2 * padX,
+                 pageNav.offsetWidth, link.offsetTop, link.offsetHeight, snap);
+      }
     };
+
+    // resting on the selected option the pill is orange and shadowless; elsewhere white with a shadow
+    var pnOver = function (on) {
+      pnPill.classList.toggle('is-over-current', on);
+      if (pnShadow) pnShadow.classList.toggle('is-over-current', on);
+    };
+
+    // lay the selected pill and the resting hover pill out (again, after fonts or resizes)
+    var pnLayout = function () {
+      if (!pnSel) return;
+      var padX = pnPad(pnCurrent);
+      pnSel.style.left = (pnCurrent.offsetLeft - padX) + 'px';
+      pnSel.style.width = (pnCurrent.offsetWidth + 2 * padX) + 'px';
+      pnSel.style.top = pnCurrent.offsetTop + 'px';
+      pnSel.style.height = pnCurrent.offsetHeight + 'px';
+      pnPlace(pnTarget || pnCurrent, true);
+    };
+
+    if (pnSel) {
+      pnOver(true);
+      pnLayout();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(pnLayout);
+      if (window.ResizeObserver) new ResizeObserver(pnLayout).observe(pageNav);
+      else window.addEventListener('resize', pnLayout);
+    }
 
     var pnOff = function () {
       pnOn = false;
-      pnPill.classList.remove('is-on');
+      if (pnSel) {
+        // glide back home and melt into the selected pill
+        pnOver(true);
+        pnPlace(pnCurrent, false);
+      } else {
+        pnPill.classList.remove('is-on');
+      }
     };
-
-    var pnCurrent = pageNav.querySelector('a.is-current');
 
     var pnTo = function (link) {
       if (!link) return;
       if (!pnOn) {
-        // arriving: the pill starts out under the selected option's own pill and slides out
-        // of it toward the word the pointer is on (or just appears on it if nothing is selected)
-        var start = pnCurrent || link;
-        pnPill.classList.toggle('is-over-current', start === pnCurrent);
-        pnPlace(start, true);
+        if (!pnSel) {
+          // no selected option: the pill just appears on the word the pointer is on
+          pnPill.classList.remove('is-over-current');
+          pnPlace(link, true);
+          pnOn = true;
+          pnPill.classList.add('is-on');
+          void pnPill.offsetWidth;
+        }
         pnOn = true;
-        pnPill.classList.add('is-on');
-        void pnPill.offsetWidth;
       }
-      // while it is exactly over the selected option's pill it hides, so the two don't double up
-      pnPill.classList.toggle('is-over-current', link === pnCurrent);
+      if (pnSel) pnOver(link === pnCurrent);
       pnPlace(link, false);
     };
 
