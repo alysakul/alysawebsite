@@ -142,8 +142,8 @@
 
     var alignAll = function () { alignInk(); alignNav(); layoutTrack(); placePill(true); };
 
-    // ---- hover pill: a grey capsule + white pill that fade in near the nav, glide to the
-    //      nearest word, and fade out on leave ----
+    // ---- hover pill: a yellow pill that fades in near the nav, glides to the nearest word, and
+    //      fades out on leave ----
     var track = realNav ? realNav.querySelector('.nav-track') : null;
     var pill = track ? track.querySelector('.nav-pill') : null;
     var navLinks = realNav ? Array.prototype.slice.call(realNav.querySelectorAll('a[href]')) : [];
@@ -152,8 +152,8 @@
     var pillPadX = 0;
     var pillInset = 0;
 
-    // the capsule wraps the whole nav (each pill sticks out a little past its word, and the
-    // capsule a little past that); it is positioned inside the nav
+    // the pill's box wraps the whole nav (the pill sticks out a little past its word); it is
+    // positioned inside the nav
     function layoutTrack() {
       if (!track || !realNav || !navLinks.length) return;
       var fs = parseFloat(getComputedStyle(navLinks[0]).fontSize) || 28;
@@ -462,6 +462,22 @@
       return best;
     };
 
+    // clicking another page's word: the selected pill glides over to it (and the white hover pill
+    // melts into orange there) while the page content fades out below; the header itself stays
+    pageNav.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link || link === pnCurrent || !pnSel || !pnCurrent) return;
+      pnCurrent.classList.remove('is-current');
+      pnCurrent.removeAttribute('aria-current');
+      link.classList.add('is-current');
+      link.setAttribute('aria-current', 'page');
+      pnCurrent = link;
+      pnTarget = link;
+      pnSel.classList.add('is-gliding');
+      pnLayout();
+      pnOver(true);
+    });
+
     pageNav.addEventListener('mouseenter', function (e) { pnTo(pnNearest(e.clientX)); });
     pageNav.addEventListener('mousemove', function (e) { pnTo(pnNearest(e.clientX)); });
     pageNav.addEventListener('mouseleave', pnOff);
@@ -474,6 +490,25 @@
   }
 
   /* ---------- fade transition between pages ---------- */
+
+  /* warm up the next page: when the pointer (or a finger) reaches a link to another page of the site,
+     ask the browser to fetch that page in the background, so it is ready by the time the old
+     content has faded out */
+  var prefetched = {};
+  function prefetch(e) {
+    var link = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:|\/\/)/.test(href)) return;
+    if (prefetched[link.href]) return;
+    prefetched[link.href] = true;
+    var hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.href = link.href;
+    document.head.appendChild(hint);
+  }
+  document.addEventListener('pointerover', prefetch, { passive: true });
+  document.addEventListener('touchstart', prefetch, { passive: true });
 
   document.addEventListener('click', function (e) {
     var link = e.target.closest('a[href]');
@@ -488,10 +523,14 @@
     }
 
     e.preventDefault();
+    // a page change that ends on the home page has no persistent header to keep, so it fades whole
+    if (/(^|\/)index\.html?$/.test(href.split(/[?#]/)[0])) document.body.classList.add('page-fade-all');
     document.body.classList.add('page-fade-out');
+    // when the nav's pill is gliding to the new word, wait for it to arrive before leaving
+    var gliding = !!document.querySelector('.nav-sel.is-gliding');
     setTimeout(function () {
       window.location.href = href;
-    }, 400);
+    }, gliding ? 560 : 400);
   });
 
   /* Guard against the back/forward cache restoring a page mid-fade-out
@@ -499,7 +538,7 @@
      which would otherwise leave it stuck invisible. */
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) {
-      document.body.classList.remove('page-fade-out');
+      document.body.classList.remove('page-fade-out', 'page-fade-all');
     }
   });
 })();

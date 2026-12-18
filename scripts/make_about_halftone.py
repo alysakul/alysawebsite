@@ -5,7 +5,7 @@ dissolve the edges into transparency (a static PNG, no JavaScript needed on the 
     python3 scripts/make_about_halftone.py SOURCE_IMAGE assets/images/about/alysa-halftone.png [TOP] [BOTTOM]
 
 SOURCE_IMAGE is the halftone picture exactly as it was made. TOP / BOTTOM are the rows to crop to
-(default 40 and 1195 for the 720x1280 original: this trims the empty top and drops the watermark
+(default 40 and 1195 for the 1280-row original: this trims the empty top and drops the watermark
 strip at the bottom).
 
 How the edge works: the picture is a regular halftone screen (dots on a 45-degree grid), so the
@@ -85,7 +85,8 @@ def main():
     top = int(sys.argv[3]) if len(sys.argv) > 3 else 40
     bottom = int(sys.argv[4]) if len(sys.argv) > 4 else 1195
 
-    im = Image.open(src).convert('RGB').crop((0, top, 720, bottom))
+    im = Image.open(src).convert('RGB')
+    im = im.crop((0, top, im.width, bottom))
     rgb = np.asarray(im).astype(np.float64) / 255.0
     h, w, _ = rgb.shape
     lum = rgb @ np.array([0.299, 0.587, 0.114])
