@@ -2128,6 +2128,18 @@ img.img-in {
   margin: 0;
 }
 
+.doc-subtitle__link {
+  color: var(--prime-factor-blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.doc-subtitle__link:hover,
+.doc-subtitle__link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .doc-header__meta {
   display: flex;
   flex-wrap: wrap;
