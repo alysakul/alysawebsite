@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=256">
+<link rel="stylesheet" href="css/style.css?v=259">
+<script src="js/img-fade.js"></script>
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -26,9 +27,9 @@
     <span class="portrait-frame portrait-frame--logo" data-head aria-hidden="true"></span>
   </a>
   <nav class="site-nav page-nav" aria-label="Primary">
-    <a href="projects.html">projects</a>
-    <a href="about.html">about</a>
-    <a href="art.html" class="is-current" aria-current="page">art</a>
+    <a href="projects.html" data-label="projects"><span class="nav-label">projects</span></a>
+    <a href="about.html" data-label="about"><span class="nav-label">about</span></a>
+    <a href="art.html" class="is-current" aria-current="page" data-label="art"><span class="nav-label">art</span></a>
   </nav>
 </header>
 
@@ -36,13 +37,13 @@
   <h1 class="page-title">Art</h1>
 
   <div class="gallery-intro prose">
-    <p>This page showcases all the traits I align with as an artist. Years of artwork, countless hours of patience, heart, and hair-thin artistic precision poured into work that best expresses how I see the world.</p>
-    <p>Art has always been a hobby of mine; however, I&rsquo;m always open to commissions. If you&rsquo;re interested in ordering a piece, feel free to <a href="mailto:alysa@kulchenko.com">contact me</a>.</p>
+    <p>Years of artwork, countless hours of patience, heart, and hair-thin artistic precision poured into work that best expresses how I see the world.</p>
+    <p>Art has always been a hobby of mine; however, I&rsquo;m always open to commissions. If you&rsquo;re interested in ordering a piece, <a href="mailto:alysa@kulchenko.com">contact me</a>.</p>
   </div>
 
   <div class="gallery-grid">
     <figure class="art-piece art-piece--wide">
-      <img src="assets/images/gallery/self-portrait-take-me-away.jpg" alt="Self Portrait: Take Me Away, graphite drawing of a figure lying down being pulled by an arm">
+      <img src="assets/images/gallery/self-portrait-take-me-away.jpg" alt="Self Portrait: Take Me Away, graphite drawing of a figure lying down being pulled by an arm" width="1600" height="1004">
       <figcaption>
         <p class="art-piece__title">Self Portrait: Take Me Away</p>
         <p class="art-piece__meta">2023 &middot; Graphite on Paper &middot; 13 &times; 18 in</p>
@@ -51,7 +52,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/newlyweds.jpg" alt="Newlyweds, acrylic painting of a couple embracing">
+      <img src="assets/images/gallery/newlyweds.jpg" alt="Newlyweds, acrylic painting of a couple embracing" width="1254" height="1600">
       <figcaption>
         <p class="art-piece__title">Newlyweds</p>
         <p class="art-piece__meta">2024 &middot; Acrylic on Canvas &middot; 13 &times; 18 in</p>
@@ -60,7 +61,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/mother-and-yuca.jpg" alt="Mother and Yuca, graphite and charcoal drawing of a woman seated with a fawn">
+      <img src="assets/images/gallery/mother-and-yuca.jpg" alt="Mother and Yuca, graphite and charcoal drawing of a woman seated with a fawn" width="1256" height="1600">
       <figcaption>
         <p class="art-piece__title">Mother and Yuca</p>
         <p class="art-piece__meta">2023 &middot; Graphite and Charcoal on Paper &middot; 10.5 &times; 13.5 in</p>
@@ -68,7 +69,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/benee.jpg" alt="Painting of the artist BENEE in a sequined jacket">
+      <img src="assets/images/gallery/benee.jpg" alt="Painting of the artist BENEE in a sequined jacket" width="1199" height="1600">
       <figcaption>
         <p class="art-piece__title">BENEE</p>
         <p class="art-piece__meta">2022 &middot; Acrylic on Canvas &middot; 11 &times; 14 in</p>
@@ -76,7 +77,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/different-state-of-mind.jpg" alt="Different State of Mind, acrylic painting of roller skates">
+      <img src="assets/images/gallery/different-state-of-mind.jpg" alt="Different State of Mind, acrylic painting of roller skates" width="1208" height="1600">
       <figcaption>
         <p class="art-piece__title">Different State of Mind</p>
         <p class="art-piece__meta">2021 &middot; Acrylic on Canvas &middot; 12 &times; 16 in</p>
@@ -84,7 +85,7 @@
     </figure>
 
     <figure class="art-piece art-piece--wide">
-      <img src="assets/images/gallery/racoon.jpg" alt="Racoon, stippled pen drawing of a cat's face">
+      <img src="assets/images/gallery/racoon.jpg" alt="Racoon, stippled pen drawing of a cat's face" width="1600" height="893">
       <figcaption>
         <p class="art-piece__title">Racoon</p>
         <p class="art-piece__meta">2018 &middot; Pen on Paper &middot; 7 &times; 10 in</p>
@@ -92,7 +93,7 @@
     </figure>
 
      <figure class="art-piece">
-      <img src="assets/images/gallery/groundhogs.jpg" alt="Groundhogs, colored pencil drawing of two groundhogs nuzzling">
+      <img src="assets/images/gallery/groundhogs.jpg" alt="Groundhogs, colored pencil drawing of two groundhogs nuzzling" width="1290" height="1600">
       <figcaption>
         <p class="art-piece__title">Groundhogs</p>
         <p class="art-piece__meta">2025 &middot; Colored Pencil on Paper &middot; 7 &times; 10 in</p>
@@ -100,7 +101,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/for-the-next-generation.jpg" alt="For the Next Generation, drawing of an elderly figure holding a potted plant">
+      <img src="assets/images/gallery/for-the-next-generation.jpg" alt="For the Next Generation, drawing of an elderly figure holding a potted plant" width="1195" height="1600">
       <figcaption>
         <p class="art-piece__title">For the Next Generation</p>
         <p class="art-piece__meta">2023 &middot; Acrylic on Canvas &middot; 13 &times; 18 in</p>
@@ -109,7 +110,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/untitled-2020.jpg" alt="Untitled, colored pencil and chalk pastel drawing of a dog wearing goggles">
+      <img src="assets/images/gallery/untitled-2020.jpg" alt="Untitled, colored pencil and chalk pastel drawing of a dog wearing goggles" width="1200" height="1600">
       <figcaption>
         <p class="art-piece__title">Untitled</p>
         <p class="art-piece__meta">2020 &middot; Colored Pencil and Chalk Pastel on Paper &middot; 10 &times; 13 in</p>
@@ -117,7 +118,7 @@
     </figure>
 
     <figure class="art-piece">
-      <img src="assets/images/gallery/sparky.jpg" alt="Sparky!, pencil drawing of a french bulldog puppy">
+      <img src="assets/images/gallery/sparky.jpg" alt="Sparky!, pencil drawing of a french bulldog puppy" width="1200" height="1600">
       <figcaption>
         <p class="art-piece__title">Sparky</p>
         <p class="art-piece__meta">2024 &middot; Pencil on Paper &middot; 8 &times; 12 in</p>

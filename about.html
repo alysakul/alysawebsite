@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=263">
+<link rel="stylesheet" href="css/style.css?v=267">
+<script src="js/img-fade.js"></script>
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -26,23 +27,27 @@
     <span class="portrait-frame portrait-frame--logo" data-head aria-hidden="true"></span>
   </a>
   <nav class="site-nav page-nav" aria-label="Primary">
-    <a href="projects.html">projects</a>
-    <a href="about.html" class="is-current" aria-current="page">about</a>
-    <a href="art.html">art</a>
+    <a href="projects.html" data-label="projects"><span class="nav-label">projects</span></a>
+    <a href="about.html" class="is-current" aria-current="page" data-label="about"><span class="nav-label">about</span></a>
+    <a href="art.html" data-label="art"><span class="nav-label">art</span></a>
   </nav>
 </header>
 
 <main class="page-main">
   <div class="about-body">
     <div>
-      <h1 class="page-title">About Me</h1>
+      <h1 class="page-title">About</h1>
 
       <div class="prose">
-        <p>I’m a web designer and developer who creates solutions through the eyes of an artist. Combining my artistic insight with code, I design solutions that perfectly balance functionality, simplicity, and visual appeal.</p>
+        <p>I’m a web designer and developer who creates solutions through the eyes of an artist. Combining my artistic insight with code, I design solutions that perfectly balance functionality, inclusivity, and visual appeal.</p>
 
-        <h2>Motivation</h2>
+        <h2>Designing with Intention</h2>
 
-        <p>Each project showcases different uses of my skills. Some dive into my technical experience, some focus on my eye for visual design, and others on my experience working firsthand with clients. However, as I continue to develop as a designer and developer, I want to remember and celebrate my passion for art, the hobby that inspired and influenced the career path I am on today.</p>
+       <p>
+        I'm fascinated by how design influences digital experiences. I call it intentional design, derived from thorough UX research that is carefully
+        analyzed to convert user needs into functional features. I'm dedicated to show this process in my work, creating design that serves its users.
+       </p> 
+       <!-- <p>Each project showcases different uses of my skills. Some dive into my technical experience, some focus on my eye for visual design, and others on my experience working firsthand with clients. However, as I continue to develop as a designer and developer, I want to remember and celebrate my passion for art, the hobby that inspired and influenced the career path I am on today.</p> -->
 
         <h2>Connect</h2>
 
@@ -55,13 +60,13 @@
 
     <aside class="about-photos">
       <figure class="about-photo about-photo--halftone">
-        <img src="assets/images/about/alysa-halftone.png" alt="Halftone portrait of Alysa with dark shoulder-length hair and bangs, fading out softly at the edges" width="720" height="1155" data-edge="assets/images/about/alysa-halftone-edge.png?v=2">
+        <img data-own-fade src="assets/images/about/alysa-halftone.png" alt="Halftone portrait of Alysa with dark shoulder-length hair and bangs, fading out softly at the edges" width="720" height="1155" data-edge="assets/images/about/alysa-halftone-edge.png?v=2">
       </figure>
     </aside>
   </div>
 </main>
 
 <script src="js/main.js?v=31"></script>
-<script src="js/halftone-shimmer.js?v=3"></script>
+<script src="js/halftone-shimmer.js?v=4"></script>
 </body>
 </html>

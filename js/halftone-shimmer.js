@@ -20,10 +20,20 @@
   var figure = document.querySelector('.about-photo--halftone');
   var img = figure && figure.querySelector('img');
   if (!img) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // The plain picture is held invisible by js/img-fade.js (data-own-fade) until it is either replaced
+  // by the canvas below or, if that can't happen, shown on its own.
+  function showPlain() {
+    if (window.revealImage) window.revealImage(img);
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (img.complete) showPlain(); else img.addEventListener('load', showPlain);
+    return;
+  }
 
   var EDGE_SRC = img.getAttribute('data-edge');
-  if (!EDGE_SRC) return;
+  if (!EDGE_SRC) { showPlain(); return; }
 
   // The halftone screen of alysa-halftone.png, as measured by scripts/make_about_halftone.py
   // (it prints these): dots sit on a 45-degree grid. If the picture is remade from a different
@@ -250,6 +260,7 @@
       if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
       canvas = null;
       gl = null;
+      showPlain();
       return; // the plain picture stays
     }
     t0 = performance.now();
@@ -282,7 +293,7 @@
   function whenReady() {
     var edgeImg = new Image();
     edgeImg.onload = function () { init(edgeImg); };
-    edgeImg.onerror = function () { /* no edge map: leave the still picture */ };
+    edgeImg.onerror = function () { showPlain(); /* no edge map: leave the still picture */ };
     edgeImg.src = EDGE_SRC;
   }
 

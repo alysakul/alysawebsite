@@ -6,6 +6,12 @@
 }
 
 :root {
+  /* Corner radius system. Each family of controls shares one shape: the nav pills and the project
+     tags are pills (Max), the About icon tiles are rounded squares, the play button is a circle.
+     Families differ from each other on purpose; within a family every item matches. Nested shapes
+     follow outer radius = inner radius + the padding between them (see the project cards), so the
+     curves stay concentric. */
+  --radius-max: 999px;
   --black: #0a0a0a;
   --white: #ffffff;
   --bg: #f2f4f6;
@@ -42,7 +48,15 @@
   --font-display: var(--font-sans);
   --font-round: var(--font-sans);
   --font-sans: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
-  --nav-font-size: 1.4rem;
+  /* the header links (projects / about / art) are the same size as the About page's section
+     headings: 1.75rem, or, on a desktop-size window, the formula the About page uses to scale its
+     text to fit the window (see the next rule) */
+  --nav-font-size: 1.75rem;
+}
+@media (min-width: 901px) and (min-height: 480px) {
+  :root {
+    --nav-font-size: calc(1.46 * max(12px, min(1.2rem, 2.7vh, 1.6vw)));
+  }
 }
 
 * {
@@ -86,6 +100,36 @@ body.page-fade-out {
 
 button {
   font-family: inherit;
+}
+
+/* ---------- images fade in once loaded (js/img-fade.js) ----------
+   An image still loading is invisible but keeps its space; once it has loaded and decoded it fades
+   in, so pictures never pop in or paint piece by piece after the page is showing. Every <img> also
+   carries its real width/height in the HTML, which reserves its space before it loads; the
+   height:auto keeps those attributes from stretching anything (any rule that sets a height of its
+   own still wins). */
+img {
+  height: auto;
+}
+img.img-wait {
+  opacity: 0 !important;
+}
+img.img-in {
+  /* no "forwards": when the fade ends the image goes back to its normal opacity (hover effects etc.) */
+  animation: img-fade-in 0.9s ease-out backwards;
+}
+@keyframes img-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  img.img-in {
+    animation: none;
+  }
 }
 
 /* ---------- header ---------- */
@@ -228,7 +272,7 @@ button {
 .nav-track {
   position: absolute;
   z-index: -1;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
@@ -240,7 +284,7 @@ button {
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   background: var(--pill-blue);
   filter: blur(0.08em); /* em of the nav word size, set on the capsule by js/main.js */
 }
@@ -263,7 +307,7 @@ button {
   right: 0;
   top: 0;
   height: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   background: var(--white);
   box-shadow: 0 2px 10px rgba(10, 10, 10, 0.14), 0 1px 2px rgba(10, 10, 10, 0.1);
   transition:
@@ -499,6 +543,7 @@ button {
   width: 2.3em;
   height: 2.3em;
   background: var(--black);
+  /* rounded square: the family of icon tiles keeps its own shape, separate from the pills */
   border-radius: 0.4em;
   transition: opacity 0.2s ease;
 }
@@ -583,6 +628,23 @@ button {
   transition: color 0.2s ease;
 }
 
+/* the words are smaller than the link box, so the pill (sized from the link) stays the same */
+/* an invisible full-size copy of the word keeps the link (and so the pill) as wide as before */
+.page-nav a[data-label] {
+  text-align: center;
+}
+.page-nav a[data-label]::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.page-nav .nav-label {
+  font-size: 0.8em;
+  vertical-align: 0.06em;
+}
+
 /* The selected option's pill and the hover pill are drawn together in one layer (.nav-goo, built by
    js/main.js) that runs through an SVG "goo" filter: blur, then sharpen the outline again. Where the
    two pills touch their edges open into each other, and where the white pill sits on the orange one
@@ -599,7 +661,7 @@ button {
   position: absolute;
   z-index: -2;
   inset: 0 -0.5em;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   background: var(--sel-fill);
   pointer-events: none;
 }
@@ -618,7 +680,7 @@ button {
   --shdur: 0.55s;
   position: absolute;
   z-index: -2;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   box-shadow: 0 2px 10px rgba(10, 10, 10, 0.14), 0 1px 2px rgba(10, 10, 10, 0.1);
   pointer-events: none;
   transition:
@@ -648,7 +710,7 @@ button {
 .page-nav > .nav-goo > .nav-sel,
 .page-nav > .nav-goo > .nav-pill {
   position: absolute;
-  border-radius: 999px;
+  border-radius: var(--radius-max);
   box-shadow: none;
   opacity: 1;
 }
@@ -825,7 +887,7 @@ button {
     display: block;
     width: 26px;
     height: 2px;
-    border-radius: 2px;
+    border-radius: var(--radius-max);
     background: currentColor;
     transition: transform 0.3s ease, opacity 0.2s ease, background-color 0.2s ease;
   }
@@ -894,15 +956,17 @@ button {
 
 .page-title {
   font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 3rem;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.3;
   margin: 0 0 2rem;
 }
 
-/* the project page title is the one serif heading on the subpages */
+/* the case study title uses the same font as the Projects / About / Art page headers (and the case
+   study section headings below match it too) */
 .doc-header__main .page-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 700;
   font-size: 2.25rem;
   line-height: 1.2;
   margin: 0 0 1.25rem;
@@ -922,9 +986,9 @@ button {
 }
 
 .project-page .prose h2 {
-  font-family: var(--font-round);
+  font-family: var(--font-sans);
   font-size: 2.2rem;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.15;
 }
 
@@ -1649,11 +1713,9 @@ button {
   /* 1.2rem is the normal size; it only shrinks when the window is short or narrow */
   body.page--fit .about-body {
     font-size: max(12px, min(1.2rem, 2.7vh, 1.6vw));
-    /* the title + text block and the photo are centered on each other in the middle of the screen */
-    flex: 0 0 auto;
-    margin-block: auto;
-    /* empty 1fr rows above and below the title + text center them against the photo */
-    grid-template-rows: 1fr auto auto 1fr;
+    /* the title + text start at the top like the other pages; the photo stays centered in the space */
+    flex: 1 1 auto;
+    grid-template-rows: auto auto 1fr;
     row-gap: 0;
   }
   body.page--fit .about-body > div:first-child {
@@ -1661,13 +1723,13 @@ button {
   }
   body.page--fit .about-body .page-title {
     grid-column: 1;
-    grid-row: 2;
-    font-size: 2.5em;
+    grid-row: 1;
+    font-size: 1.46em;
     margin-bottom: 0.55em;
   }
   body.page--fit .about-body .prose {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
   }
   body.page--fit .about-body .prose p:last-child {
     margin-bottom: 0;
@@ -1676,7 +1738,7 @@ button {
     position: static;
     transform: none;
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 3;
     align-self: center;
   }
   body.page--fit .about-body .prose {
@@ -1774,6 +1836,8 @@ button {
   display: block;
   width: 100%;
   height: 100%;
+  /* the canvas takes the picture's place, so it fades in the same way */
+  animation: img-fade-in 1s ease-out backwards;
 }
 
 /* once js/pixel-photo.js has redrawn the photo as a dithered dot matrix: a plain black-backed
@@ -1841,39 +1905,61 @@ button {
 }
 
 .project-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.5rem 1.75rem;
-}
-
-.project-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: inherit;
+  gap: 2rem;
+  /* the cards' 3px border sits outside the page's content edge, so the cards line up with the title */
+  margin: 0 -3px;
+  /* the cards size their curves from this width (cqw) */
+  container-type: inline-size;
 }
 
-.project-card:not(:has(.project-card__thumb)) {
-  border: 1px solid var(--line);
-  padding: 1.25rem;
+/* one project per row: image on one side, the case study's hero info on the other */
+.project-card {
+  display: grid;
+  /* the image panel is a square, so the picture inside sits the same distance from every edge;
+     the description gets the rest of the row */
+  grid-template-columns: 40% 1fr;
+  text-decoration: none;
+  color: inherit;
+  background: var(--white);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  /* corner radii scale with the image panel, so they keep the same proportions at every size:
+     --panel is the side of the image panel, --logo the logo's share of it, --curve the logo's radius
+     as a share of its own side, --card-curve the card's radius as a share of the panel's side. The
+     card's radius is set from the panel size (not inner radius + gap, which with this much space
+     around the logo would make the card nearly pill-shaped). */
+  --panel: calc(40cqw - 2.4px);
+  --logo: 0.62;
+  --curve: 0.06;
+  --card-curve: 0.09;
+  --zoom: 1.07;
+  --logo-radius: calc(var(--panel) * var(--logo) * var(--curve));
+  /* the 3px border adds to the radius so the orange hover ring stays parallel to the card's edge */
+  border-radius: calc(var(--panel) * var(--card-curve) + 3px);
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  border-color: var(--orange);
+}
+
+/* every other card puts the image on the right */
+.project-card:nth-child(even) {
+  grid-template-columns: 1fr 40%;
+}
+.project-card:nth-child(even) .project-card__thumb {
+  order: 1;
 }
 
 .project-card__thumb {
-  aspect-ratio: 16 / 10;
+  position: relative;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  margin-bottom: 0.7rem;
   display: block;
-  transition: transform 0.35s ease;
-}
-
-.project-card:hover .project-card__thumb {
-  transform: perspective(1200px) rotate3d(1, -1, 0, 7deg);
-}
-
-/* left-column cards tilt the opposite way */
-.project-card:nth-child(odd):hover .project-card__thumb {
-  transform: perspective(1200px) rotate3d(1, 1, 0, 7deg);
 }
 
 .project-card__thumb img {
@@ -1882,11 +1968,21 @@ button {
   object-fit: cover;
   object-position: top;
   display: block;
-  transition: opacity 0.2s ease;
+  /* the square leans toward the pointer (js/card-tilt.js sets --tilt-x / --tilt-y / --pull-x /
+     --pull-y on the card) and zooms in a little while the card is hovered */
+  transform:
+    translate(var(--pull-x, 0%), var(--pull-y, 0%))
+    perspective(900px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    scale(var(--lift, 1));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-card:hover .project-card__thumb img {
-  opacity: 0.9;
+/* the picture inside the card slowly zooms in; the card itself stays put */
+.project-card:hover .project-card__thumb img,
+.project-card:focus-visible .project-card__thumb img {
+  --lift: var(--zoom);
 }
 
 .project-card__thumb--tinted img {
@@ -1900,10 +1996,6 @@ button {
   justify-content: center;
 }
 
-.project-card__thumb--placeholder {
-  background: var(--line);
-}
-
 .project-card__thumb--pf {
   background: var(--prime-factor-blue);
 }
@@ -1913,43 +2005,87 @@ button {
 }
 
 .project-card__thumb--framed img {
-  width: 50%;
+  width: calc(var(--logo) * 100%);
   height: auto;
   aspect-ratio: 1 / 1;
-  border-radius: 14px;
+  border-radius: var(--logo-radius);
   object-fit: cover;
+}
+
+.project-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
 }
 
 .project-card__title {
   font-family: var(--font-sans);
-  font-size: 1.3rem;
-  font-weight: 500;
-  margin: 0;
-  transition: color 0.2s ease;
-}
-
-.project-card:hover .project-card__title {
-  color: var(--orange-mid);
-}
-
-.project-card__tags {
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  color: var(--gray);
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
   margin: 0;
 }
 
-.project-card__blurb {
+.project-card__subtitle {
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   line-height: 1.5;
-  margin: 0.2rem 0 0.3rem;
-  flex: 1 0 auto;
-  transition: color 0.2s ease;
+  color: var(--gray);
+  margin: 0;
 }
 
-.project-card:hover .project-card__blurb {
+.project-card__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.project-card__label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--gray);
+}
+
+.project-card__tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-card__tools li {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-max);
+  background: var(--bg);
+}
+
+/* below this width the description would outgrow the square image, so the cards stack. The image
+   panel stays a square (and the card is capped in width so that square never gets huge), which keeps
+   the picture the same proportional distance from all four edges at every screen size. */
+@media (max-width: 1100px) {
+  .project-card,
+  .project-card:nth-child(even) {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 40rem;
+    align-self: center;
+  }
+  .project-card {
+    --panel: calc(min(100cqw, 40rem) - 6px);
+  }
+  .project-card:nth-child(even) .project-card__thumb {
+    order: 0;
+  }
 }
 
 /* ---------- project docs page ---------- */
@@ -2056,7 +2192,7 @@ button {
   width: clamp(2.75rem, 8%, 4.5rem);
   aspect-ratio: 1;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-max);
   background: var(--black);
   color: var(--white);
   cursor: pointer;
@@ -2090,6 +2226,11 @@ button {
 }
 
 /* ---------- gallery page ---------- */
+
+/* header-to-text gap matches the about page */
+.page-title:has(+ .gallery-intro) {
+  margin-bottom: 0.55em;
+}
 
 .gallery-intro {
   max-width: none;
@@ -2164,20 +2305,11 @@ button {
   .page-main {
     padding: 2rem 1.25rem 3.5rem;
   }
-  .page-title {
-    font-size: 2.1rem;
-  }
   .gallery-grid {
     grid-template-columns: 1fr;
   }
   .art-piece--wide {
     grid-column: auto;
-  }
-  .project-grid {
-    grid-template-columns: 1fr;
-  }
-  .project-card:nth-child(odd):hover .project-card__thumb {
-    transform: perspective(1200px) rotate3d(1, -1, 0, 7deg);
   }
   .doc-header {
     flex-direction: column;
@@ -2452,13 +2584,6 @@ button {
     max-width: var(--wrap);
   }
 
-  /* projects list: title lines up with the nav, cards a little smaller but still wider than the nav bar */
-  .project-grid {
-    max-width: 96rem;
-    margin-left: calc((var(--wrap) - 96rem) / 2);
-    margin-right: calc((var(--wrap) - 96rem) / 2);
-  }
-
   /* know before you go: video as wide as the text */
   .hero-video {
     max-width: none;
@@ -2484,11 +2609,10 @@ button {
   }
   /* title sits right above the text, and the whole block (title, text, photo) centers in the middle of the screen */
   body.page--fit .about-body {
-    flex: 0 0 auto;
-    margin-block: auto;
+    flex: 1 1 auto;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    /* empty 1fr rows above and below the title + text center them against the photo */
-    grid-template-rows: 1fr auto auto 1fr;
+    /* title + text start at the top like the other pages; the photo stays centered in the space */
+    grid-template-rows: auto auto 1fr;
     row-gap: 0;
     align-items: start;
     font-size: 1.35rem;
@@ -2498,13 +2622,16 @@ button {
   }
   body.page--fit .about-body .page-title {
     grid-column: 1;
-    grid-row: 2;
-    font-size: 3rem;
+    grid-row: 1;
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .page-title:has(+ .gallery-intro) {
     margin-bottom: 1rem;
   }
   body.page--fit .about-body .prose {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
   }
   body.page--fit .about-body .prose p {
     margin-bottom: 1.4rem;
@@ -2523,7 +2650,7 @@ button {
     position: static;
     transform: none;
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 3;
     align-self: center;
   }
   body.page--fit .about-photo {

@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=256">
+<link rel="stylesheet" href="../css/style.css?v=259">
+<script src="../js/img-fade.js"></script>
 <link rel="icon" type="image/png" href="../assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -26,9 +27,9 @@
     <span class="portrait-frame portrait-frame--logo" data-head aria-hidden="true"></span>
   </a>
   <nav class="site-nav page-nav" aria-label="Primary">
-    <a href="../projects.html" class="is-current" aria-current="page">projects</a>
-    <a href="../about.html">about</a>
-    <a href="../art.html">art</a>
+    <a href="../projects.html" class="is-current" aria-current="page" data-label="projects"><span class="nav-label">projects</span></a>
+    <a href="../about.html" data-label="about"><span class="nav-label">about</span></a>
+    <a href="../art.html" data-label="art"><span class="nav-label">art</span></a>
   </nav>
 </header>
 
@@ -37,9 +38,9 @@
   <div class="doc-header">
     <div class="doc-header__main">
       <h1 class="page-title">Creating a research-driven app concept to improve museum visitor retention</h1>
-      <p class="doc-subtitle">In April, 2026 I joined University of Washington's chapter of Alpha Theta Delta, the world's first 
-        interdisciplinary design fraternity. Over the next two months, I worked with 14 other designers to create an app concept to
-        improve museum student visitor retention in Seattle.
+      <p class="doc-subtitle">In April, 2026 I joined Alpha Theta Delta at UW, the world's first 
+        interdisciplinary design fraternity. For the next two months,I workedwith a team of designers to 
+        create an research-driven app concept to improve museum student visitor retention in Seattle.
       </p>
     </div>
     <div class="doc-header__meta">
@@ -83,7 +84,7 @@
       </div>
       <div class="split-section__media">
         <figure>
-          <img src="../assets/images/projects/musemap-burke-museum.jpg" alt="Children's shared space in the Burke Museum, U District, Seattle">
+          <img src="../assets/images/projects/musemap-burke-museum.jpg" alt="Children's shared space in the Burke Museum, U District, Seattle" width="1284" height="1068">
           <figcaption>Shared space in the Burke Museum in U District, Seattle, clearly designed for children.</figcaption>
         </figure>
       </div>
@@ -207,7 +208,7 @@
       </div>
       <div class="split-section__media">
         <figure>
-          <img src="../assets/images/projects/musemap-storyboard.png" alt="Nine-panel storyboard of a student named Julie getting a free museum event notification, choosing transportation, picking exhibits she's interested in, exploring the museum on a guided route, checking out the cafe, and returning for future events">
+          <img src="../assets/images/projects/musemap-storyboard.png" alt="Nine-panel storyboard of a student named Julie getting a free museum event notification, choosing transportation, picking exhibits she's interested in, exploring the museum on a guided route, checking out the cafe, and returning for future events" width="1415" height="1078">
         </figure>
       </div>
     </div>
@@ -215,7 +216,7 @@
     <div class="split-section split-section--continued split-section--center">
       <div class="split-section__media">
         <figure>
-          <img class="img-borderless" src="../assets/images/projects/musemap-first-iteration.webp" alt="First design iteration of Musemap showing a lock screen notification for a free exhibit, a home feed of nearby museum events, and a museum detail page with address, map, and description">
+          <img class="img-borderless" src="../assets/images/projects/musemap-first-iteration.webp" alt="First design iteration of Musemap showing a lock screen notification for a free exhibit, a home feed of nearby museum events, and a museum detail page with address, map, and description" width="1430" height="962">
         </figure>
       </div>
       <div class="split-section__text">
@@ -234,8 +235,8 @@
       </div>
       <div class="split-section__media">
         <div class="split-section__media-pair">
-          <img src="../assets/images/projects/musemap-feature-outline.png" alt="Outline of app features and flows: onboarding, home screen, pathfinding flow for creating a visit, events page, and profile page">
-          <img src="../assets/images/projects/musemap-main-points.png" alt="Main takeaways synthesized from the seven interviews for the home page">
+          <img src="../assets/images/projects/musemap-feature-outline.png" alt="Outline of app features and flows: onboarding, home screen, pathfinding flow for creating a visit, events page, and profile page" width="628" height="1190">
+          <img src="../assets/images/projects/musemap-main-points.png" alt="Main takeaways synthesized from the seven interviews for the home page" width="600" height="628">
         </div>
       </div>
     </div>
@@ -244,16 +245,16 @@
     <h2>Mapping the user flow</h2>
     <p>The final user flow of the entire app from onboarding to profile management based on the necessary features. </p>
     <div class="flow-legend">
-      <img src="../assets/images/projects/musemap-shape-start-end.png" alt="Start/End shape">
-      <img src="../assets/images/projects/musemap-shape-process.png" alt="Process shape">
-      <img src="../assets/images/projects/musemap-shape-decision.png" alt="Decision shape">
-      <img src="../assets/images/projects/musemap-shape-input.png" alt="Input shape">
+      <img src="../assets/images/projects/musemap-shape-start-end.png" alt="Start/End shape" width="536" height="250">
+      <img src="../assets/images/projects/musemap-shape-process.png" alt="Process shape" width="541" height="231">
+      <img src="../assets/images/projects/musemap-shape-decision.png" alt="Decision shape" width="579" height="352">
+      <img src="../assets/images/projects/musemap-shape-input.png" alt="Input shape" width="572" height="315">
     </div>
     <div class="flow-grid">
-      <img src="../assets/images/projects/musemap-flow-onboarding.png" alt="User flow diagram for onboarding: opening the app, logging in or creating an account, and choosing personal details, interests, and accessibility options">
-      <img src="../assets/images/projects/musemap-flow-events.png" alt="User flow diagram for event page navigation: discovering recommended museums and events, filtering by event type, and buying tickets">
-      <img src="../assets/images/projects/musemap-flow-pathfinding.png" alt="User flow diagram for pathfinding: starting a new visit, choosing a museum and topics, inviting friends, generating a map, and rating the visit">
-      <img src="../assets/images/projects/musemap-flow-profile.png" alt="User flow diagram for profile and accessibility options: viewing and editing your profile, scrolling past visits, and adjusting accessibility settings">
+      <img src="../assets/images/projects/musemap-flow-onboarding.png" alt="User flow diagram for onboarding: opening the app, logging in or creating an account, and choosing personal details, interests, and accessibility options" width="1565" height="866">
+      <img src="../assets/images/projects/musemap-flow-events.png" alt="User flow diagram for event page navigation: discovering recommended museums and events, filtering by event type, and buying tickets" width="1565" height="866">
+      <img src="../assets/images/projects/musemap-flow-pathfinding.png" alt="User flow diagram for pathfinding: starting a new visit, choosing a museum and topics, inviting friends, generating a map, and rating the visit" width="1565" height="866">
+      <img src="../assets/images/projects/musemap-flow-profile.png" alt="User flow diagram for profile and accessibility options: viewing and editing your profile, scrolling past visits, and adjusting accessibility settings" width="1565" height="866">
     </div>
     <p>For the remainder of the project, we worked closely with the App Design team to solidify logistics and features, and direct the design development.
       Once the design was finalized, we worked with the rest of the team to make sure our process was
