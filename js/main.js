@@ -251,9 +251,54 @@
   /* ---------- header takes on the colour of the section under it ---------- */
 
   var header = document.querySelector('.site-header');
+
+  /* The header's colour never eases between pages: a new page opens with the header already in the
+     colour it needs (CSS for a hero band that starts right under it, otherwise the plain page
+     colour), and the first tint below is applied without any transition. */
+  if (header) {
+    header.classList.add('header-instant');
+    /* two frames, so the first colour is painted before transitions are allowed again */
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { header.classList.remove('header-instant'); });
+    });
+  }
+
+  /* the header's height, for CSS that sizes something to fill the rest of the first screen */
+  if (header) {
+    var setHeaderHeight = function () {
+      document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+    };
+    setHeaderHeight();
+    window.addEventListener('resize', setHeaderHeight);
+    window.addEventListener('load', setHeaderHeight);
+    /* the header changes height once fonts and the mobile menu button settle */
+    if (window.ResizeObserver) new ResizeObserver(setHeaderHeight).observe(header);
+  }
   /* every full-width coloured band on the site; a band whose colour isn't a plain
      background (e.g. a border-image fill) can declare it with --header-tint */
-  var tinted = document.querySelectorAll('.tinted-section, .hmw-banner, .doc-hero, .mvp-band');
+  var tinted = document.querySelectorAll('.tinted-section, .hmw-banner, .doc-hero, .mvp-band, .musemap-hero, .pf-hero');
+
+  /* the colour of a band, as the browser sees it */
+  function bandColor(band) {
+    var cs = window.getComputedStyle(band);
+    return cs.getPropertyValue('--header-tint').trim() || cs.backgroundColor;
+  }
+
+  /* is a CSS colour (rgb(), #hex or a name) dark enough to need light text on it? */
+  var colorProbe = null;
+  function isDark(color) {
+    if (!color) return false;
+    if (!colorProbe) {
+      colorProbe = document.createElement('span');
+      colorProbe.style.display = 'none';
+      document.body.appendChild(colorProbe);
+    }
+    colorProbe.style.color = '';
+    colorProbe.style.color = color;
+    if (!colorProbe.style.color) return false;
+    var m = window.getComputedStyle(colorProbe).color.match(/\d+(\.\d+)?/g);
+    return !!(m && m.length >= 3 && (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 128);
+  }
 
   if (header && tinted.length) {
     var ticking = false;
@@ -266,21 +311,18 @@
       var color = '';
       for (var i = 0; i < tinted.length; i++) {
         var r = tinted[i].getBoundingClientRect();
-        if (r.top <= probe && r.bottom >= probe) {
-          var cs = window.getComputedStyle(tinted[i]);
-          color = cs.getPropertyValue('--header-tint').trim() || cs.backgroundColor;
+        /* a band marked data-header-flush starts right under the header, so it tints the header
+           from page load, before any scrolling */
+        var edge = tinted[i].hasAttribute('data-header-flush') ? probe + 15 : probe;
+        if (r.top <= edge && r.bottom >= probe) {
+          color = bandColor(tinted[i]);
           break;
         }
       }
       header.style.backgroundColor = color;
 
       /* switch the nav text to light when the band behind it is dark */
-      var m = color.match(/\d+(\.\d+)?/g);
-      var dark = false;
-      if (m && m.length >= 3) {
-        dark = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 128;
-      }
-      header.classList.toggle('is-on-dark', dark);
+      header.classList.toggle('is-on-dark', isDark(color));
     };
 
     var requestUpdate = function () {
@@ -494,8 +536,7 @@
   /* ---------- fade transition between pages ---------- */
 
   /* warm up the next page: when the pointer (or a finger) reaches a link to another page of the site,
-     ask the browser to fetch that page in the background, so it is ready by the time the old
-     content has faded out */
+     ask the browser to fetch that page in the background, so it is ready sooner */
   var prefetched = {};
   function prefetch(e) {
     var link = e.target.closest ? e.target.closest('a[href]') : null;
@@ -525,22 +566,195 @@
     }
 
     e.preventDefault();
-    // a page change that ends on the home page has no persistent header to keep, so it fades whole
-    if (/(^|\/)index\.html?$/.test(href.split(/[?#]/)[0])) document.body.classList.add('page-fade-all');
-    document.body.classList.add('page-fade-out');
-    // when the nav's pill is gliding to the new word, wait for it to arrive before leaving
+    // from the header's own menu the header goes back to the plain colour at once (a page with a
+    // coloured hero band under the header opens already in its colour)
+    var hd = document.querySelector('.site-header');
+    if (hd && hd.contains(link)) {
+      hd.classList.add('header-instant');
+      hd.style.backgroundColor = 'var(--bg)';
+      hd.classList.remove('is-on-dark');
+    }
+    // the page content vanishes the instant the link is clicked (no fade), so the click feels
+    // immediate however long the next page takes; the header stays, except on a change to Home
+    // (which has no header) and from Home, where the whole page goes
+    document.body.classList.add('page-leaving');
+    if (/(^|\/)index\.html?$/.test(href.split(/[?#]/)[0])) document.body.classList.add('page-leaving-all');
+    // no fade-out: leave straight away, unless the nav's pill is gliding to the new word, in which
+    // case wait for it to arrive first
     var gliding = !!document.querySelector('.nav-sel.is-gliding');
+    if (!gliding) {
+      window.location.href = href;
+      return;
+    }
     setTimeout(function () {
       window.location.href = href;
-    }, gliding ? 560 : 400);
+    }, 560);
   });
 
-  /* Guard against the back/forward cache restoring a page mid-fade-out
-     (class still attached from the click that navigated away from it),
-     which would otherwise leave it stuck invisible. */
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {
-      document.body.classList.remove('page-fade-out', 'page-fade-all');
+  /* ---------- case study section nav (left side) ----------
+     Fades in from the left as the case study title comes into view. Built from the section labels (.page-eyebrow) in the case study. The current section's link
+     slides a little to the right and falls back into line when the reader scrolls to the next one.
+     "Hide" slides the panel off the left edge and the page content glides back to the centre; it
+     leaves a "Show" button behind. The choice is remembered. Styled in css/style.css. */
+
+  (function () {
+    if (!document.body.classList.contains('project-page')) return;
+
+    var heads = document.querySelectorAll('.prose .page-eyebrow');
+    var sections = [];
+    Array.prototype.forEach.call(heads, function (el) {
+      /* data-nav files a label under another section's name in the nav (the label on the page is unchanged) */
+      var label = (el.getAttribute('data-nav') || el.textContent).replace(/\s+/g, ' ').trim();
+      if (!label) return;
+      var last = sections[sections.length - 1];
+      if (last && last.label === label) return; // the same name twice in a row is one section
+      sections.push({ label: label, el: el });
+    });
+    if (sections.length < 2) return;
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var body = document.body;
+    var used = {};
+
+    var nav = document.createElement('nav');
+    nav.className = 'section-nav';
+    nav.setAttribute('aria-label', 'Sections of this case study');
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'section-nav__toggle';
+    toggle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+    var toggleText = toggle.querySelector('span');
+
+    var panel = document.createElement('div');
+    panel.className = 'section-nav__panel';
+    var list = document.createElement('ol');
+    list.className = 'section-nav__list';
+
+    sections.forEach(function (s) {
+      var id = s.el.id;
+      if (!id) {
+        id = 'section-' + s.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (used[id]) id += '-' + (used[id] + 1);
+        s.el.id = id;
+      }
+      used[id] = (used[id] || 0) + 1;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.className = 'section-nav__link';
+      a.href = '#' + id;
+      a.textContent = s.label;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        s.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      s.link = a;
+    });
+
+    panel.appendChild(list);
+    nav.appendChild(panel);
+    nav.appendChild(toggle);
+    body.appendChild(nav);
+    body.classList.add('has-section-nav');
+
+    /* open or hidden, remembered between visits */
+    var KEY = 'sectionNavHidden';
+    var hidden = false;
+    try { hidden = window.localStorage.getItem(KEY) === '1'; } catch (err) {}
+
+    function applyHidden() {
+      body.classList.toggle('section-nav-hidden', hidden);
+      toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      toggle.setAttribute('aria-label', hidden ? 'Show section navigation' : 'Hide section navigation');
+      toggleText.textContent = hidden ? 'Show' : 'Hide';
+      if (hidden) panel.setAttribute('inert', ''); else panel.removeAttribute('inert');
     }
+    applyHidden();
+
+    toggle.addEventListener('click', function () {
+      hidden = !hidden;
+      try { window.localStorage.setItem(KEY, hidden ? '1' : '0'); } catch (err) {}
+      applyHidden();
+    });
+
+    /* switch the animations on only once the first state is in place, so nothing slides on load */
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        body.classList.add('section-nav-ready');
+        armed = true;
+        request();
+      });
+    });
+
+    /* which section is the reader in: the last label that has scrolled up past a line about
+       40% of the way down the window (or the final one once the page is scrolled to the bottom) */
+    var current = null;
+    var ticking = false;
+
+    /* the nav has no background of its own, so each link (and the hide / show button) turns white
+       while a dark band is behind it, the same way the header's menu does */
+    var navItems = Array.prototype.slice.call(list.querySelectorAll('a')).concat([toggle]);
+    function tintForNav() {
+      var dark = [];
+      for (var b = 0; b < tinted.length; b++) {
+        if (isDark(bandColor(tinted[b]))) dark.push(tinted[b].getBoundingClientRect());
+      }
+      navItems.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var y = r.top + r.height / 2;
+        var on = false;
+        for (var d = 0; d < dark.length; d++) {
+          if (dark[d].top <= y && dark[d].bottom >= y) { on = true; break; }
+        }
+        el.classList.toggle('is-on-dark', on);
+      });
+    }
+
+    /* the nav fades in as the case study title comes into view: straight away on a page that opens on
+       its title, or once the hero band above it has scrolled mostly out of the way (Musemap, Prime
+       Factor). It waits one beat after load (armed) so even then it fades in rather than just appearing. */
+    var titleBlock = document.querySelector('.doc-header');
+    var armed = false;
+
+    function update() {
+      ticking = false;
+      var revealed = armed && (!titleBlock || titleBlock.getBoundingClientRect().top <= window.innerHeight * 0.6);
+      body.classList.toggle('section-nav-revealed', revealed);
+      tintForNav();
+      var line = window.innerHeight * 0.4;
+      var idx = -1;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].el.getBoundingClientRect().top <= line) idx = i;
+      }
+      var atBottom = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2;
+      if (atBottom) idx = sections.length - 1;
+      if (idx === current) return;
+      current = idx;
+      sections.forEach(function (s, i) {
+        var on = i === idx;
+        s.link.classList.toggle('is-current', on);
+        if (on) s.link.setAttribute('aria-current', 'location'); else s.link.removeAttribute('aria-current');
+      });
+    }
+
+    function request() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+  })();
+
+
+  /* Guard against the back/forward cache restoring a page that was left mid-click (the classes are
+     still on it), which would otherwise leave it stuck invisible. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) document.body.classList.remove('page-leaving', 'page-leaving-all');
   });
 })();

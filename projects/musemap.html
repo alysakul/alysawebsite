@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=281">
-<script src="../js/img-fade.js"></script>
+<link rel="stylesheet" href="../css/style.css?v=314">
+<script src="../js/img-fade.js?v=3"></script>
 <link rel="icon" type="image/png" href="../assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -35,6 +35,19 @@
 
 <main class="page-main">
   <div class="page-main--narrow">
+  <section class="musemap-hero" data-header-flush aria-label="From the pathfinding user flow to the final pathfinding screen">
+    <img class="musemap-hero__flow" src="../assets/images/projects/musemap-flow-pathfinding.png" alt="User flow diagram for pathfinding: starting a new visit, choosing a museum and topics, inviting friends, generating a map, and rating the visit" width="1565" height="866">
+    <svg class="musemap-hero__arrow" viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M3 12h56M48 3l11 9-11 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="musemap-hero__phones">
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-path-select.webp" alt="Musemap Create Your Museum Path screen listing museums to choose from, including Museum of Illusions, Seattle Art Museum, and the Burke Museum" width="556" height="1216"></div>
+      </figure>
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-path-map.webp" alt="Musemap SAM path screen showing a floor map with a highlighted route, plus stops, time estimate, and floors" width="556" height="1216"></div>
+      </figure>
+    </div>
+  </section>
+
   <div class="doc-header">
     <div class="doc-header__main">
       <h1 class="page-title">Creating a research-driven app concept to improve museum visitor retention</h1>
@@ -256,9 +269,36 @@
       <img src="../assets/images/projects/musemap-flow-pathfinding.png" alt="User flow diagram for pathfinding: starting a new visit, choosing a museum and topics, inviting friends, generating a map, and rating the visit" width="1565" height="866">
       <img src="../assets/images/projects/musemap-flow-profile.png" alt="User flow diagram for profile and accessibility options: viewing and editing your profile, scrolling past visits, and adjusting accessibility settings" width="1565" height="866">
     </div>
-    <p>For the remainder of the project, we worked closely with the App Design team to solidify logistics and features, and direct the design development.
-      Once the design was finalized, we worked with the rest of the team to make sure our process was
-      properly documented and ready to present.</p>
+
+    <p class="page-eyebrow">Design</p>
+    <h2>Final design</h2>
+    <p>This is how the user flows translated into the final design.</p>
+    <h3 class="phone-row-title">Events Navigation</h3>
+    <div class="phone-row">
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-events-discover.webp" alt="Musemap Events tab on the Discover page, with a search bar, a featured Free Thursday event at the Seattle Art Museum, and a grid of upcoming events" width="544" height="1184"></div>
+      </figure>
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-events-filter.webp" alt="Musemap filter and sort screen with applied filters, sort options, location, price range, and event type" width="544" height="1184"></div>
+      </figure>
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-events-detail.webp" alt="Musemap event page for Free First Thursday at the Seattle Art Museum, with date, time, description, and a Get Tickets button" width="544" height="1184"></div>
+      </figure>
+    </div>
+
+    
+    <h3 class="phone-row-title">Pathfinding</h3>
+    <div class="phone-row">
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-path-select.webp" alt="Musemap Create Your Museum Path screen listing museums to choose from, including Museum of Illusions, Seattle Art Museum, and the Burke Museum" width="556" height="1216"></div>
+      </figure>
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-path-interests.webp" alt="Musemap Curate my path screen with interest tags and sliders for how you are feeling, from relaxed to adventurous and calm to energetic" width="556" height="1216"></div>
+      </figure>
+      <figure class="phone">
+        <div class="phone__body"><img src="../assets/images/projects/musemap-final-path-map.webp" alt="Musemap SAM path screen showing a floor map with a highlighted route, plus stops, time estimate, and floors" width="556" height="1216"></div>
+      </figure>
+    </div>
 
     <p class="page-eyebrow">Outcome</p>
     <h2>Reflection</h2>
@@ -290,6 +330,6 @@
   </div>
 </main>
 
-<script src="../js/main.js?v=38"></script>
+<script src="../js/main.js?v=54"></script>
 </body>
 </html>

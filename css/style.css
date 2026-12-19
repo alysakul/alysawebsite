@@ -1,10 +1,3 @@
-@font-face {
-  font-family: 'Alysa Logo';
-  src: url('../fonts/AlysaLogo.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
 :root {
   /* Corner radius system. Each family of controls shares one shape: the nav pills and the project
      tags are pills (Max), the About icon tiles are rounded squares, the play button is a circle.
@@ -18,18 +11,11 @@
   --line: #e2e2e2;
   --gray: #626262;
   --orange: #ff971c;
-  /* darker oranges for text, so it passes contrast on light backgrounds */
-  --orange-text: #8a4a00;
-  --orange-text-large: #b35900;
-  --orange-on-dark: #ffc06b;
-  /* between the bright orange and the dark text orange: hover colour and the home page H */
-  --orange-mid: #c46800;
   /* nav pills: hair yellow for the selected option on the subpages and the hover pill on the home page,
    light blue for the hover pill on the subpages */
   --hair-yellow: #fddc66; /* the mustard yellow of the floating head's hair, softened with white */
   --pill-orange: var(--hair-yellow);
   --pill-blue: #b9d6f6;
-  --navy: #0e2747;
   --blue: #3a6fb3;
   --kbyg-green: #c3dfbd;
   --musemap-green: #51582f;
@@ -37,10 +23,9 @@
   --musemap-dark: #413d3e;
   --musemap-cream: #f9f7f3;
   --musemap-tan: #e5dfd6;
+  --musemap-slate: #829299; /* the Process shape in the user flows */
   --prime-factor-blue: #4678b2;
-  --pf-site-blue: #347ab7;
-  --pf-site-orange: #d78511;
-  --pf-site-teal: #19b2b6;
+  --pf-hero-bg: #d3f1ef; /* the same light teal as the 3.67 hours stat bubble */
   --cascade-navy: #112845;
   --cascade-orange: #ff9500;
   --cascade-lavender: #d9e3fa;
@@ -80,39 +65,129 @@ html, body {
   background: var(--bg);
   color: var(--black);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 body {
   display: flex;
   flex-direction: column;
-  transition: opacity 0.4s ease-in-out;
 }
 
 /* Page changes: on pages with the site header (About, Projects, Art, the case studies) the header
-   stays put and only what is under it fades and slides in or out, while the nav's selected pill
-   glides to the new page's word (js/main.js). The home page has no such header, so it fades as a
-   whole, and so does any page change that ends on it (js/main.js adds .page-fade-all). */
+   stays put and only what is under it fades and slides in, while the nav's selected pill glides to
+   the new page's word (js/main.js). The home page has no such header, so it fades in as a whole.
+   There is no fade-out: the old page just goes. */
 body:not(:has(> .site-header)) {
   animation: page-fade-in 1.2s ease-out;
 }
 
 body > .site-header ~ * {
   animation: page-fade-in 1.2s ease-out;
-  transition: opacity 0.4s ease-in-out;
 }
 
-body.page-fade-out:not(:has(> .site-header)),
-body.page-fade-out.page-fade-all {
+/* Projects, Art and the case studies pop up a little from the bottom (quick, with a tiny overshoot).
+   The page's header (its title, and on a case study the title block) comes first and everything
+   else follows a beat later. Nothing moves as a whole: each piece pops up on its own, using
+   translate (not transform, which the hero arrow uses on narrow screens). */
+body.project-page > .site-header ~ main,
+body.page--projects > .site-header ~ main,
+body.page--art > .site-header ~ main,
+body.page--about > .site-header ~ main {
   animation: none;
+}
+body.page--projects main > *,
+body.page--art main > *,
+body.project-page .page-main--narrow > :not([data-header-flush]),
+body.project-page [data-header-flush] > :not(img) {
+  animation: page-pop-in-t 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s backwards;
+}
+body.page--projects main > .page-title,
+body.page--art main > .page-title,
+body.project-page .page-main--narrow > .doc-header {
+  animation-delay: 0s;
+}
+/* (a case study that opens on a full-bleed hero band right under the header: the band and header
+   share one colour, so the band itself never moves or fades, which would leave a gap of page colour
+   between them; only what is on it pops up.)
+   The pictures sitting directly on the band already have a load fade (img-fade.js), which owns their
+   animation, so their pop is a transition that starts from the offset position when they are first
+   drawn, or, for a picture that is still downloading, an extra animation that runs when its fade does. */
+body.project-page [data-header-flush] > img {
+  transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s, opacity 0.6s ease-out 0.15s;
+}
+@starting-style {
+  body.project-page [data-header-flush] > img {
+    translate: 0 26px;
+    opacity: 0;
+  }
+}
+body.project-page [data-header-flush] > img.img-in {
+  animation: img-fade-in 0.9s ease-out backwards, page-pop-in-y 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+@keyframes page-pop-in-y {
+  from {
+    translate: 0 26px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* About: the picture pops in first, then the header, then the two paragraphs (and the links under
+   the second), a beat apart. The picture is a canvas that appears once it is drawn, so it pops in
+   itself (below, with its fade) and the text waits for it (html.about-wait, set in about.html and
+   released by js/halftone-shimmer.js; 2 seconds at most), then follows on the delays here. */
+html.about-wait body.page--about .about-body > div:first-child {
   opacity: 0;
 }
-
-body.page-fade-out > .site-header ~ * {
-  animation: none;
-  opacity: 0;
+html.about-go body.page--about .about-body .page-title,
+html.about-go body.page--about .about-body .prose > p:first-of-type,
+html.about-go body.page--about .about-body .prose > h2,
+html.about-go body.page--about .about-body .prose > p ~ p,
+html.about-go body.page--about .about-body .connect-links {
+  animation: page-pop-in-t 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+html.about-go body.page--about .about-body .page-title {
+  animation-delay: 0.2s;
+}
+html.about-go body.page--about .about-body .prose > p:first-of-type {
+  animation-delay: 0.4s;
+}
+html.about-go body.page--about .about-body .prose > h2,
+html.about-go body.page--about .about-body .prose > p ~ p,
+html.about-go body.page--about .about-body .connect-links {
+  animation-delay: 0.6s;
+}
+.about-photo__live {
+  animation: img-fade-in 1s ease-out backwards, page-pop-in-y 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+.about-photo--halftone img.img-in {
+  animation: img-fade-in 0.9s ease-out backwards, page-pop-in-y 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
 }
 
+/* leaving a page: its content is gone the moment a link is clicked (js/main.js), no fade; the new
+   page then pops in once it has loaded */
+body.page-leaving > .site-header ~ *,
+body.page-leaving:not(:has(> .site-header)),
+body.page-leaving-all {
+  opacity: 0 !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes page-pop-in-t {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 @keyframes page-fade-in {
   from {
     opacity: 0;
@@ -174,6 +249,22 @@ img.img-in {
   transition: background-color 0.3s ease;
 }
 
+/* no easing at all while a page is opening or being left: the header's colour just switches */
+.site-header.header-instant,
+.site-header.header-instant .page-nav a,
+.site-header.header-instant .nav-toggle {
+  transition: none !important;
+}
+
+/* a hero band that starts right under the header (data-header-flush) tints it from the very first
+   paint, so a page opens with the header already in the band's colour (js/main.js keeps it in step) */
+body:has(.musemap-hero[data-header-flush]) .site-header {
+  background-color: var(--musemap-slate);
+}
+body:has(.pf-hero[data-header-flush]) .site-header {
+  background-color: var(--pf-hero-bg);
+}
+
 .logo-head {
   display: block;
   line-height: 0;
@@ -200,15 +291,6 @@ img.img-in {
 
 .editorial {
   padding: 1.25rem clamp(1.25rem, 3vw, 3rem) 1.25rem;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* below the face: the nav in a horizontal row */
@@ -543,30 +625,25 @@ img.img-in {
   opacity: 0;
 }
 
-/* About page "Connect" section: icon links (email, LinkedIn) as black rounded tiles with a white
-   glyph. Sized in em so they scale with the About page's text on short windows. */
+/* About page "Connect" section: icon links (email, LinkedIn) as plain black icons side by side, with no
+   tile behind them. Sized in em so they scale with the About page's text on short windows. */
 .connect-links {
   display: flex;
   align-items: center;
-  gap: 0.75em;
+  gap: 1em;
 }
 
 .prose .connect-links__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.3em;
-  height: 2.3em;
-  background: var(--black);
-  /* rounded square: the family of icon tiles keeps its own shape, separate from the pills */
-  border-radius: 0.4em;
   transition: opacity 0.2s ease;
 }
 
 .connect-links__icon img {
-  width: 1.15em;
-  height: 1.15em;
-  filter: invert(1) brightness(2);
+  display: block;
+  width: 1.8em;
+  height: 1.8em;
 }
 
 .prose .connect-links__icon:hover {
@@ -1306,6 +1383,409 @@ img.img-in {
   }
 }
 
+/* phone mockups: a flat black bezel with a dynamic island around a screenshot. Everything is sized
+   in cqw (the phone's own width) so the frame scales with the phone. */
+.project-page .prose h3.phone-row-title {
+  text-align: center;
+}
+
+.phone-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 3vw, 2.5rem);
+  max-width: 52rem;
+  margin: 2rem auto 1rem;
+}
+
+figure.phone {
+  margin: 0;
+  container-type: inline-size;
+}
+
+.phone__body {
+  --bezel: 3.2cqw;
+  position: relative;
+  padding: var(--bezel);
+  background: #111;
+  border-radius: calc(15cqw + var(--bezel));
+  box-shadow:
+    inset 0 0 0 0.5cqw #3b3b3d,
+    0 1.5cqw 4cqw rgba(0, 0, 0, 0.18);
+}
+
+.phone__body::before { /* dynamic island */
+  content: "";
+  position: absolute;
+  top: calc(var(--bezel) + 2.4cqw);
+  left: 50%;
+  width: 22cqw;
+  height: 6.4cqw;
+  transform: translateX(-50%);
+  background: #000;
+  border-radius: 999px;
+  z-index: 1;
+}
+
+figure.phone .phone__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 15cqw;
+  background: #f9f7f3;
+}
+
+/* intro band above the case study title: the pathfinding user flow, an arrow, and the final screen it
+   became. Full-bleed in the Process shape's slate, tucked up against the sticky header. */
+/* the intro band above a case study's title: full-bleed, and filling the first screen except for a strip of
+   the page at the bottom (--header-h is set by js/main.js). Each page sets --hero-bg. */
+.musemap-hero,
+.pf-hero {
+  --header-tint: var(--hero-bg);
+  align-items: center;
+  align-content: center;
+  /* wider than the text column, so the pictures can be big (centred, whatever the column is) */
+  --hero-w: min(calc(100vw - 5rem), 90rem);
+  width: var(--hero-w);
+  /* the band stays centred on the window, whatever room the section nav is making */
+  margin: -1.75rem 0 0 calc(50% - var(--hero-w) / 2 - var(--snav-pad) / 2);
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  min-height: calc(100vh - var(--header-h, 5.5rem) - 6rem);
+  min-height: calc(100svh - var(--header-h, 5.5rem) - 6rem);
+  box-sizing: border-box;
+  /* full-bleed band without causing horizontal scroll */
+  border-image: linear-gradient(var(--hero-bg), var(--hero-bg)) fill 0 / / 0 100vmax;
+}
+
+.musemap-hero {
+  --hero-bg: var(--musemap-slate);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+
+/* Prime Factor: the desktop and mobile home pages side by side at the same height. That height is
+   whichever is smaller: what fits in the first screen, or what fits across the band. */
+.pf-hero {
+  --hero-bg: var(--pf-hero-bg);
+  --pf-gap: clamp(1.5rem, 3vw, 3rem);
+  /* desktop is 1200x750 and the mobile mockup 868x1756, so together they are 2.094 heights wide */
+  --pf-h: min(
+    calc((100svh - var(--header-h, 5.5rem) - 6rem) * 0.82),
+    calc((var(--hero-w) - var(--pf-gap)) / 2.094)
+  );
+  display: flex;
+  justify-content: center;
+  gap: var(--pf-gap);
+}
+
+.pf-hero__desktop,
+.pf-hero__mobile {
+  display: block;
+  flex: 0 0 auto;
+  height: var(--pf-h);
+  width: auto;
+}
+
+.pf-hero__desktop {
+  border-radius: 14px;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.18);
+}
+
+.musemap-hero__flow {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.18);
+}
+
+.musemap-hero__arrow {
+  width: clamp(2rem, 4vw, 3.5rem);
+  height: auto;
+  color: var(--musemap-cream);
+}
+
+.musemap-hero__phones {
+  display: flex;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+/* the phones grow with the screen's height, so the band stays full without feeling empty */
+.musemap-hero__phones .phone {
+  width: clamp(6.5rem, min(15vw, 24vh), 15rem);
+}
+
+@media (max-width: 700px) {
+  .musemap-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    --hero-w: calc(100% + 2.5rem);
+    margin: -2rem 0 0 -1.25rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .pf-hero {
+    flex-direction: column;
+    align-items: center;
+    --hero-w: calc(100% + 2.5rem);
+    margin: -2rem 0 0 -1.25rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    gap: 1.5rem;
+  }
+  .pf-hero__desktop {
+    width: 100%;
+    height: auto;
+  }
+  .pf-hero__mobile {
+    width: min(70%, 15rem);
+    height: auto;
+  }
+  .musemap-hero__arrow {
+    transform: rotate(90deg);
+    width: 3rem;
+  }
+  .musemap-hero__phones .phone {
+    width: min(40vw, 9.5rem);
+  }
+}
+
+/* breathing room between the intro band and the case study title */
+.musemap-hero + .doc-header,
+.pf-hero + .doc-header {
+  margin-top: 6rem;
+}
+
+@media (max-width: 700px) {
+  .musemap-hero + .doc-header,
+  .pf-hero + .doc-header {
+    margin-top: 4rem;
+  }
+}
+
+/* ---------- case study section nav ----------
+   Built by js/main.js from the section labels. --snav-pad is how far the page content is pushed
+   right to make room for it (0 when the nav is hidden or the window is too narrow for it). It is a
+   registered length so it can animate, and everything that depends on it (the column, the full-width
+   intro band) follows it frame by frame. */
+@property --snav-pad {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.project-page .page-main {
+  transition: none;
+}
+
+.project-page.section-nav-ready .page-main {
+  transition: --snav-pad 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.project-page .page-main--narrow {
+  box-sizing: border-box;
+  padding-left: var(--snav-pad);
+  max-width: calc(62rem + var(--snav-pad));
+}
+
+.prose .page-eyebrow {
+  scroll-margin-top: calc(var(--header-h, 5.5rem) + 2rem);
+}
+
+.section-nav {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  /* the title and the role / timeline / tools stay side by side, even though the room beside the nav
+     is narrower: the title column gives way before the details drop below it */
+  .project-page.has-section-nav .doc-header {
+    flex-wrap: nowrap;
+    column-gap: 2rem;
+  }
+
+  .project-page.has-section-nav .doc-header__main {
+    flex: 1 1 0;
+    min-width: 16rem;
+  }
+
+  .project-page.has-section-nav .doc-meta-col {
+    width: clamp(8.5rem, 10vw, 11rem);
+  }
+
+  /* the page makes room for the nav from the start (even before the nav has faded in), so nothing
+     shifts when it appears; only "Hide" gives the room back */
+  .project-page.has-section-nav {
+    --snav-pad: 13rem;
+  }
+
+  .project-page.has-section-nav.section-nav-hidden {
+    --snav-pad: 0px;
+  }
+
+  .section-nav {
+    display: block;
+    position: fixed;
+    z-index: 40;
+    top: calc(var(--header-h, 5.5rem) + 1.5rem);
+    left: 1.5rem;
+    width: 11.5rem;
+    max-height: calc(100vh - var(--header-h, 5.5rem) - 3rem);
+    font-family: var(--font-sans);
+    /* only the panel and the button take clicks, not the empty space around them */
+    pointer-events: none;
+    /* faded out (and out of the tab order) until the reader has scrolled past the hero */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-1.5rem);
+  }
+
+  .section-nav-ready .section-nav {
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.5s;
+  }
+
+  .section-nav-revealed .section-nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .section-nav-ready.section-nav-revealed .section-nav {
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+
+  .section-nav__panel {
+    box-sizing: border-box;
+    max-height: inherit;
+    overflow-y: auto;
+    padding: 2.5rem 0.4rem 0.5rem;
+    pointer-events: auto;
+  }
+
+  .section-nav-ready .section-nav__panel {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+
+  .section-nav-hidden .section-nav__panel {
+    transform: translateX(calc(-100% - 2rem));
+    visibility: hidden;
+  }
+
+  .section-nav-ready.section-nav-hidden .section-nav__panel {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.45s;
+  }
+
+  .section-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .section-nav__link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--gray);
+    text-decoration: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease;
+  }
+
+  .section-nav__link:hover,
+  .section-nav__link:focus-visible {
+    color: var(--black);
+  }
+
+  /* over a dark band the text turns white, like the header's menu */
+  .section-nav__link.is-on-dark,
+  .section-nav__toggle.is-on-dark {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .section-nav__link.is-on-dark:hover,
+  .section-nav__link.is-on-dark:focus-visible,
+  .section-nav__link.is-on-dark.is-current,
+  .section-nav__toggle.is-on-dark:hover,
+  .section-nav__toggle.is-on-dark:focus-visible {
+    color: var(--white);
+  }
+
+  /* the section you're in steps a little to the right, then falls back in line when you leave it */
+  .section-nav__link.is-current {
+    transform: translateX(0.6rem);
+    color: var(--black);
+    font-weight: 600;
+  }
+
+  /* the hide / show button: the top row of the panel, and the little tab that is left behind
+     when the panel has slid away */
+  .section-nav__toggle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray);
+    background: transparent;
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .section-nav-ready .section-nav__toggle {
+    transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease,
+      border-radius 0.45s ease, color 0.2s ease;
+  }
+
+  .section-nav__toggle:hover,
+  .section-nav__toggle:focus-visible {
+    color: var(--black);
+  }
+
+  .section-nav__toggle svg {
+    flex: 0 0 auto;
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .section-nav-ready .section-nav__toggle svg {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .section-nav-hidden .section-nav__toggle {
+    width: 5.5rem;
+    flex-direction: row-reverse;
+    justify-content: center;
+  }
+
+  .section-nav-hidden .section-nav__toggle svg {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-page.section-nav-ready .page-main,
+  .section-nav,
+  .section-nav__panel,
+  .section-nav__toggle,
+  .section-nav__toggle svg,
+  .section-nav__link {
+    transition: none !important;
+  }
+}
+
 /* full-bleed tinted band: the shadow extends sideways to the viewport edges, clip-path trims it vertically */
 .tinted-section {
   position: relative;
@@ -1599,31 +2079,18 @@ img.img-in {
 }
 
 .hmw-banner {
-  background: var(--musemap-green);
+  --header-tint: var(--musemap-green);
   color: var(--musemap-cream);
-  width: 100vw;
-  margin-top: 6.5rem;
-  margin-bottom: 6.5rem;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  padding: 5.5rem clamp(1.5rem, 6vw, 4.5rem);
+  margin: 6.5rem 0;
+  padding: 5.5rem clamp(0rem, 3vw, 2rem);
   text-align: center;
+  /* full-bleed band without causing horizontal scroll */
+  border-image: linear-gradient(var(--musemap-green), var(--musemap-green)) fill 0 / / 0 100vmax;
 }
 
 .hmw-banner__inner {
   max-width: 50rem;
   margin: 0 auto;
-  text-align: center;
-}
-
-.hmw-banner__label {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--musemap-tan);
-  margin: 0 0 1.25rem;
   text-align: center;
 }
 
@@ -1638,21 +2105,11 @@ img.img-in {
 
 @media (max-width: 700px) {
   .hmw-banner {
-    padding: 3.5rem 1.5rem;
+    padding: 3.5rem 0;
   }
   .hmw-banner__statement {
     font-size: 1.9rem;
   }
-}
-
-.prose figure.figure--pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-}
-
-.prose figure.figure--pair figcaption {
-  grid-column: 1 / -1;
 }
 
 .compare-pair {
@@ -1852,52 +2309,7 @@ img.img-in {
   display: block;
   width: 100%;
   height: 100%;
-  /* the canvas takes the picture's place, so it fades in the same way */
-  animation: img-fade-in 1s ease-out backwards;
-}
-
-/* once js/pixel-photo.js has redrawn the photo as a dithered dot matrix: a plain black-backed
-   rectangle (the gaps between the dots are black); the original <img> stays hidden as a fallback */
-.about-photo--pixels {
-  border: 0;
-  border-radius: 0;
-  overflow: hidden;
-  background: #000;
-}
-.about-photo--pixels img {
-  display: none;
-}
-.about-photo--pixels {
-  position: relative;
-}
-/* the canvas fills the figure; the figure's shape is set in the layout rules below */
-.about-photo__pixels {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-/* a tall picture, as tall as the title and text beside it: it stretches over the same grid rows
-   (and the width follows from the height). Narrow screens stack it under the text instead. */
-.about-photo--pixels {
-  aspect-ratio: 0.5;
-  width: auto;
-  max-width: 100%;
-  height: 22rem;
-}
-@media (min-width: 901px) {
-  body.page--fit .about-photos:has(.about-photo--pixels) {
-    grid-row: 2 / span 2;
-    align-self: stretch;
-    min-height: 0;
-  }
-  body.page--fit .about-photo.about-photo--pixels {
-    width: auto;
-    height: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
-  }
+  /* the canvas takes the picture's place, so it fades (and pops) in the same way: see the About rules at the top */
 }
 
 .about-photo figcaption {
@@ -1909,16 +2321,6 @@ img.img-in {
 }
 
 /* ---------- projects listing page ---------- */
-
-.project-archive-title {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 1.8rem;
-  color: var(--gray);
-  margin: 4rem 0 1.75rem;
-  padding-left: 1rem;
-  border-left: 3px solid var(--line);
-}
 
 .project-grid {
   display: flex;
@@ -2317,9 +2719,6 @@ img.img-in {
   .about-photo {
     flex: 1 1 200px;
     width: auto;
-  }
-  .prose figure.figure--pair {
-    grid-template-columns: 1fr;
   }
 }
 

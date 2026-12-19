@@ -7,8 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=281">
-<script src="js/img-fade.js"></script>
+<link rel="stylesheet" href="css/style.css?v=314">
+<script src="js/img-fade.js?v=3"></script>
+<script>
+/* About: the picture goes first and the text pops in after it. The text waits (html.about-wait)
+   until the picture is on screen (js/halftone-shimmer.js calls aboutGo), or 2 seconds at most. */
+(function () {
+  var root = document.documentElement;
+  root.classList.add('about-wait');
+  window.aboutGo = function () {
+    root.classList.remove('about-wait');
+    root.classList.add('about-go');
+  };
+  window.setTimeout(window.aboutGo, 2000);
+})();
+</script>
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->
@@ -20,7 +33,7 @@
   gtag('config', 'G-4W7LVLHEWQ');
 </script>
 </head>
-<body class="page--fit">
+<body class="page--fit page--about">
 
 <header class="site-header">
   <a class="logo-head" href="index.html" aria-label="Home">
@@ -39,13 +52,13 @@
       <h1 class="page-title">About</h1>
 
       <div class="prose">
-        <p>I’m a full-stack UX developer and researcher who creates solutions through the eyes of an artist. Combining artistic insight with code, I design solutions that perfectly balance functionality, inclusivity, and visual appeal.</p>
+        <p>I’m a full-stack UX developer and researcher who creates solutions through the eyes of an artist. Combining artistic insight with code, I design solutions that perfectly balance <strong>functionality</strong>, <strong>inclusivity</strong>, and <strong>visual appeal</strong>.</p>
 
         <h2>Designing with Intention</h2>
 
        <p>
-        I'm fascinated by how design influences digital experiences. I call it intentional design, derived from thorough UX research that is carefully
-        analyzed to convert user needs into functional features. I'm dedicated to show this process in my work, creating design that serves its users.
+        I'm fascinated by how design influences digital experiences. I call it <strong>intentional design</strong>, derived from thorough UX research that is carefully
+        analyzed to convert user needs into functional features. I'm dedicated to show this process in my work, creating <strong>design that serves its users</strong>.
        </p> 
        <!-- <p>Each project showcases different uses of my skills. Some dive into my technical experience, some focus on my eye for visual design, and others on my experience working firsthand with clients. However, as I continue to develop as a designer and developer, I want to remember and celebrate my passion for art, the hobby that inspired and influenced the career path I am on today.</p> -->
 
@@ -66,7 +79,7 @@
   </div>
 </main>
 
-<script src="js/main.js?v=38"></script>
-<script src="js/halftone-shimmer.js?v=4"></script>
+<script src="js/main.js?v=54"></script>
+<script src="js/halftone-shimmer.js?v=5"></script>
 </body>
 </html>

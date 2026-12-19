@@ -25,7 +25,12 @@
       img.classList.remove('img-wait');
       if (reduce) return;
       img.classList.add('img-in');
-      img.addEventListener('animationend', function () { img.classList.remove('img-in'); }, { once: true });
+      img.addEventListener('animationend', function done(e) {
+        // only the fade ends it (a picture can carry other animations too, e.g. a pop-in)
+        if (e.animationName !== 'img-fade-in') return;
+        img.removeEventListener('animationend', done);
+        img.classList.remove('img-in');
+      });
     };
     // decode first, so a big picture doesn't stutter during its fade
     if (img.decode && img.complete && img.naturalWidth) img.decode().then(go, go);
@@ -34,7 +39,9 @@
 
   function hold(img) {
     if (img.classList.contains('img-wait')) return;
-    if (img.complete) return; // already loaded (or failed): it simply shows with the page
+    // already loaded (or failed): it simply shows with the page, except a picture with its own fade,
+    // which has to stay hidden until its script reveals it (else it flashes before being replaced)
+    if (img.complete && !img.hasAttribute('data-own-fade')) return;
     img.classList.add('img-wait');
     held.push(img);
   }

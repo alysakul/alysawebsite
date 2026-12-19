@@ -25,6 +25,7 @@
   // by the canvas below or, if that can't happen, shown on its own.
   function showPlain() {
     if (window.revealImage) window.revealImage(img);
+    if (window.aboutGo) window.aboutGo();
   }
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -266,6 +267,7 @@
     t0 = performance.now();
     render(0);
     start();
+    if (window.aboutGo) window.aboutGo(); // the picture is up: now the text can follow
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
