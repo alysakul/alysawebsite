@@ -7,21 +7,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=314">
+<link rel="stylesheet" href="css/style.css?v=315">
 <script src="js/img-fade.js?v=3"></script>
 <script>
-/* About: the picture goes first and the text pops in after it. The text waits (html.about-wait)
-   until the picture is on screen (js/halftone-shimmer.js calls aboutGo), or 2 seconds at most. */
+/* About: the picture goes first and the text pops in after it. The text is hidden by the stylesheet
+   from the very first paint (it stays hidden until html.about-go) and is released once the picture
+   is on screen (js/halftone-shimmer.js calls aboutGo) AND the web fonts have loaded, so it never
+   shows in a fallback font and then jumps. Two seconds at most. */
 (function () {
   var root = document.documentElement;
-  root.classList.add('about-wait');
-  window.aboutGo = function () {
-    root.classList.remove('about-wait');
+  var fired = false;
+  function fire() {
+    if (fired) return;
+    fired = true;
     root.classList.add('about-go');
+  }
+  window.aboutGo = function () {
+    if (fired) return;
+    if (document.body) void document.body.offsetHeight; // lay the text out so its fonts start loading
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fire, fire);
+    else fire();
   };
-  window.setTimeout(window.aboutGo, 2000);
+  window.setTimeout(fire, 2000);
 })();
 </script>
+<noscript><style>body.page--about .about-body > div:first-child { opacity: 1 !important; }</style></noscript>
 <link rel="icon" type="image/png" href="assets/favicon/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
 <!-- Google tag (gtag.js) -->

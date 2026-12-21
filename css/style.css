@@ -135,9 +135,10 @@ body.project-page [data-header-flush] > img.img-in {
 
 /* About: the picture pops in first, then the header, then the two paragraphs (and the links under
    the second), a beat apart. The picture is a canvas that appears once it is drawn, so it pops in
-   itself (below, with its fade) and the text waits for it (html.about-wait, set in about.html and
-   released by js/halftone-shimmer.js; 2 seconds at most), then follows on the delays here. */
-html.about-wait body.page--about .about-body > div:first-child {
+   itself (below, with its fade) and the text waits for it (hidden from the first paint until
+   html.about-go, set in about.html once the picture is up and the fonts are in; 2 seconds at most),
+   then follows on the delays here. */
+html:not(.about-go) body.page--about .about-body > div:first-child {
   opacity: 0;
 }
 html.about-go body.page--about .about-body .page-title,
